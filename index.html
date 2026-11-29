@@ -104,6 +104,19 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 #md,#dm{position:fixed;inset:0;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #dm{z-index:10}
 #mb,#dbx{background:var(--card);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.15)}
+:root{--s-doing:#8c8175;--s-done:#c9962f;--s-inv:#c26a3d;--s-paid:#3f6b52}
+@media (prefers-color-scheme:dark){:root{--s-doing:#b0a595;--s-done:#e6b467;--s-inv:#e8895f;--s-paid:#7fb391}}
+.row.ss-doing{border-left:4px solid var(--s-doing)!important}
+.row.ss-done{border-left:4px solid var(--s-done)!important}
+.row.ss-inv{border-left:4px solid var(--s-inv)!important}
+.row.ss-paid{border-left:4px solid var(--s-paid)!important}
+.tag.st-doing{color:var(--s-doing);border-color:var(--s-doing)}
+.tag.st-done{color:var(--s-done);border-color:var(--s-done)}
+.tag.st-inv{color:var(--s-inv);border-color:var(--s-inv)}
+.tag.st-paid{color:#fff;background:var(--s-paid);border-color:var(--s-paid)}
+.chip.c-done{color:var(--s-done);border-color:var(--s-done)}
+.chip.c-inv{color:var(--s-inv);border-color:var(--s-inv)}
+.chip.c-paid{color:var(--s-paid);border-color:var(--s-paid)}
 </style></head>
 <body><main>
 <div class="head"><h1>廢柴男子．接案與製香帳務</h1><div style="display:flex;gap:8px"><button id="refresh" class="b" title="重新讀取">↻</button><button id="gear" title="設定">⚙</button></div></div>
@@ -583,7 +596,7 @@ const comm=s=>inc(s)*N(s.commission)/100;
 const net=s=>inc(s)-comm(s)-exp(s);
 const real=r=>r.draft!=='草稿';
 const byKey=k=>(a,b)=>(b[k]||'').localeCompare(a[k]||'');
-const ji=r=>({k:'jobs',i:D.jobs.indexOf(r),n:r.case,s:(r.client||'')+' · '+(r.status||'')+(r.paidDate?' · 入帳 '+r.paidDate:''),a:N(r.fee)});
+const ji=r=>({c:'ss-'+(STKEY[r.status]||'doing'),k:'jobs',i:D.jobs.indexOf(r),n:r.case,s:(r.client||'')+' · '+(r.status||'')+(r.paidDate?' · 入帳 '+r.paidDate:''),a:N(r.fee)});
 const si=(r,a)=>({k:'sales',i:D.sales.indexOf(r),n:r.market,s:(r.date||'')+' · '+(r.channel||''),a});
 
 /* ---------- 寄售計算（以入帳日歸月） ---------- */
@@ -926,7 +939,7 @@ function renderJrep(){
  $('#c2').innerHTML=bars(Object.entries(J.byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:k,v,t:nt(v)})));
  $('#c2c').hidden=false;
  $('#lt').textContent='本期入帳案件';
- setList(J.rows.map(r=>`<div class="row" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b><div class="ln2">${esc(r.client||'')} · 入帳 ${esc(r.paidDate||'')} · 稿費 ${nt(r.fee)}</div></div>`).join('')||'<div class="mu">本期沒有入帳紀錄</div>');
+setList(J.rows.map(r=>`<div class="row ss-paid" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b><div class="ln2">${esc(r.client||'')} · 入帳 ${esc(r.paidDate||'')} · 稿費 ${nt(r.fee)}</div></div>`).join('')||'<div class="mu">本期沒有入帳紀錄</div>');
 }
 function renderSrep(c){
  c=c||ctx();
@@ -1004,7 +1017,7 @@ function openDetail(dk){
  const d=DET[dk];if(!d)return;
  $('#dbx').innerHTML=`<h2 style="color:var(--tx);font-size:16px">${esc(d.t)}</h2>`
   +(d.sum!=null?`<div style="font-size:21px;font-weight:700;margin:6px 0 8px;font-variant-numeric:tabular-nums">${d.sum}</div>`:'')
-  +(d.items.length?d.items.map(x=>`<div class="row"${x.k?` data-k="${x.k}" data-i="${x.i}"`:''}><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(x.n)}</b><div class="ln2">${esc(x.s||'')}</div></div><b class="rr">${x.a!=null?nt(x.a):''}</b></div></div>`).join(''):'<div class="mu">沒有符合的紀錄</div>')
+  +(d.items.length?d.items.map(x=>`<div class="row ${x.c||''}"${x.k?` data-k="${x.k}" data-i="${x.i}"`:''}><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(x.n)}</b><div class="ln2">${esc(x.s||'')}</div></div><b class="rr">${x.a!=null?nt(x.a):''}</b></div></div>`).join(''):'<div class="mu">沒有符合的紀錄</div>')
   +'<div class="btns"><button class="b p" id="dc">關閉</button></div>';
  $('#dm').hidden=false;
 }
