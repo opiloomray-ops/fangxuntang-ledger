@@ -35,6 +35,9 @@ button{font:inherit;cursor:pointer}
 .p{background:var(--ac);color:#fffdf8;border-color:var(--ac)}
 .d{color:var(--bad);border-color:var(--bad)}
 .chip{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--ac);background:none;color:var(--ac);margin:6px 6px 0 0;font:inherit;cursor:pointer}
+.chip.c-done{color:#b8862f;border-color:#b8862f}
+.chip.c-inv{color:#c26a3d;border-color:#c26a3d}
+.chip.c-paid{color:#3f6b52;border-color:#3f6b52;background:rgba(63,107,82,.08)}
 button:disabled{opacity:.5}
 textarea,input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:9px;width:100%}
 label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
@@ -53,6 +56,10 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 .row{position:relative;padding:12px 44px 12px 14px;border-top:1px solid var(--ln);border-left:3px solid var(--ac);cursor:pointer;margin-left:-2px}
 .row:first-child{border-top:0}
 .row.dr{border-left-color:var(--gray);border-left-style:dashed}
+.row.ss-doing{border-left-color:#8c8175}
+.row.ss-done{border-left-color:#b8862f}
+.row.ss-inv{border-left-color:#c26a3d}
+.row.ss-paid{border-left-color:#3f6b52}
 .rowact{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
 .xb{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);background:var(--card);color:var(--mu);font-size:17px;line-height:1;cursor:pointer;padding:0}
 .xb:hover{color:var(--bad);border-color:var(--bad)}
@@ -63,12 +70,11 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 .ln2{font-size:12px;color:var(--mu);margin-top:3px}
 .pv{border:1px dashed var(--ac);border-radius:12px;padding:10px;margin:8px 0;font-size:14px;background:var(--bg)}
 .tag{font-size:11px;border:1px solid var(--ln);border-radius:999px;padding:0 7px;margin-left:5px;color:var(--mu);background:var(--bg)}
-.tag.st-doing{color:var(--gray)}
-.tag.st-done{color:var(--ac2);border-color:var(--ac2)}
-.tag.st-inv{color:var(--ac);border-color:var(--ac)}
-.tag.st-paid{color:var(--ok);border-color:var(--ok);background:rgba(79,122,92,.1)}
+.tag.st-doing{color:#8c8175;border-color:#8c8175}
+.tag.st-done{color:#b8862f;border-color:#b8862f}
+.tag.st-inv{color:#c26a3d;border-color:#c26a3d}
+.tag.st-paid{color:#fff;background:#3f6b52;border-color:#3f6b52}
 .tag.st-draft{color:var(--mu);border:1px dashed var(--mu)}
-.dot{position:absolute;left:-7px;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:var(--gray)}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .lhd{margin:4px 2px 8px}
 .lacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:10px;position:relative}
@@ -94,9 +100,7 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 .code .cc{font-size:26px;font-weight:700;letter-spacing:.08em;color:var(--ac);font-variant-numeric:tabular-nums;line-height:1.1}
 .code .cn{font-size:14px;font-weight:600;margin-top:6px}
 .code .cs{font-size:11px;color:var(--mu);margin-top:2px}
-.code.none{border-style:dashed;opacity:.6}
-.code.none .cc{color:var(--mu);font-size:15px;letter-spacing:0}
-.tl-pg{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px}
+.tl-pg{display:flex;align-items:center;justify-content:center;gap:10px;margin:12px 0 4px;flex-wrap:wrap}
 #md,#dm{position:fixed;inset:0;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #dm{z-index:10}
 #mb,#dbx{background:var(--card);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.15)}
@@ -181,6 +185,7 @@ const pad=n=>String(n).padStart(2,'0');
 const dim=(y,m)=>pad(new Date(y,m,0).getDate());
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const ST=['進行中','已完稿','已請款','已入帳'];
+const STKEY={'進行中':'doing','已完稿':'done','已請款':'inv','已入帳':'paid'};
 const CTYPES=['市集','網路','寄賣','其他'];
 const BARCOL={inc:'#4f7a5c',cost:'#8a5a2b',net:'#c98a2b',loss:'#a9503d',other:'#8c8175'};
 const BARSEQ=['#4f7a5c','#8a5a2b','#c98a2b','#a9503d','#8c8175'];
@@ -191,7 +196,7 @@ const GROUPS={
  shop:[[['sales','銷售'],['consign','寄售'],['stock','入庫']],[['prod','商品'],['mats','材料'],['chan','通路']],[['srep','報表']]]
 };
 const groupOf=t=>(t==='jobs'||t==='jrep')?'jobs':(t==='set'?'set':'shop');
-const HINT={jobs:'一行一案，例：蔡志舜 稿費6500 已入帳\n可加：車資800 餐費340 工作日6/10 客戶Doiiin',
+const HINT={jobs:'一行一案，欄位可以用關鍵字帶入，順序不限，例：\n案件 某館長專訪 客戶 OO雜誌 工作日 6/10 稿費 6500 已入帳\n已存在的案件只寫要更新的部分，例：案件 某館長專訪 已請款',
   sales:'一行一場，例：西門 幽谷馥3 單價350 初光1 單價325 車資40 餐費165\n「西門」是簡稱，會自動對應西門紅樓創意市集；可加：收入1650、抽30、日期11/25',
   consign:'出貨：出貨 起璽 伽南香10 11/25 運費120\n結算：結算 起璽 伽南香售出6 單價350 退回1 實收2100 入帳11/30',
   stock:'一行一筆入庫，例：入庫 伽南香 8盒 11/25（批次編號自動產生）；期初庫存寫「入庫 伽南香 8盒 期初」',
@@ -240,7 +245,7 @@ async function loadAll(){
 const itemsToText=a=>(a||[]).map(i=>i.name+N(i.qty||1)+(N(i.price)?'@'+N(i.price):'')).join(' ');
 const textToItems=t=>String(t??'').split(/\s+/).filter(Boolean).map(x=>{const m=x.match(/^(.+?)(\d+)(?:@(\d+))?$/);return m?{name:m[1],qty:+m[2],price:m[3]?+m[3]:0}:null}).filter(Boolean);
 const parseCp=t=>String(t??'').split(/\s+/).filter(Boolean).map(x=>{const m=x.match(/^(.+?)(\d+)$/);return m?{channel:m[1],price:+m[2]}:null}).filter(Boolean);
-const dateTok=t=>{const m=t.match(/^(\d{1,2})[\/月](\d{1,2})日?$/);if(!m)return null;return new Date().getFullYear()+'-'+pad(+m[1])+'-'+pad(+m[2])};
+const dateTok=t=>{const m=String(t||'').match(/^(\d{1,2})[\/月](\d{1,2})日?$/);if(!m)return null;return new Date().getFullYear()+'-'+pad(+m[1])+'-'+pad(+m[2])};
 const money=(t,k)=>{if(!t.startsWith(k)||!/^\d+$/.test(t.slice(k.length)))return null;return +t.slice(k.length)};
 const SKW={車資:'fare',餐費:'meal',攤位費:'stall',攤位:'stall',住宿:'lodging',雜支:'other',總收入:'manualIncome',收入:'manualIncome'};
 const JKW={稿費:'fee',車資:'fare',餐費:'meal'};
@@ -267,20 +272,41 @@ function parseSales(line){
  }
  return {f,warn};
 }
+
+/* 接案：以欄位關鍵字帶入，順序不限，每個欄位後面接內容直到下一個關鍵字 */
+const JOBKEYS=['預計入帳','工作日','請款日','入帳日','入帳','請款','案件','客戶','稿費','車資','餐費','狀態'];
 function parseJob(line){
  const toks=line.trim().split(/\s+/).filter(Boolean);if(!toks.length)return null;
- const f={case:toks[0]},warn=[];
- for(const t of toks.slice(1)){
-  if(ST.includes(t)){f.status=t;continue}
-  const jk=Object.keys(JKW).find(x=>money(t,x)!==null);
-  if(jk){f[JKW[jk]]=money(t,jk);continue}
-  let c=t.match(/^客戶(.+)$/);if(c){f.client=c[1];continue}
-  const d=dateTok(t);if(d){f.workDate=d;continue}
-  warn.push('看不懂：'+t);
+ const segs=[{k:null,v:[]}];let cur=segs[0];
+ for(const t of toks){
+  const kw=JOBKEYS.find(k=>t===k||t.startsWith(k));
+  if(kw){cur={k:kw,v:[]};segs.push(cur);const rest=t.slice(kw.length);if(rest)cur.v.push(rest)}
+  else cur.v.push(t);
  }
+ const seg=k=>{const s=segs.find(x=>x.k===k);return s?s.v.join(' ').trim():''};
+ let status=null;
+ segs.forEach(s=>{s.v=s.v.filter(t=>{if(!status&&ST.includes(t)){status=t;return false}return true})});
+ const warn=[];
+ const leadTokens=segs[0].v.filter(t=>!dateTok(t)&&!/^\d+$/.test(t));
+ const caseName=seg('案件')||leadTokens.join(' ').trim();
+ if(!caseName)return {f:{},warn:['沒有辨識到案件名稱，請寫：案件 某某專訪（或把名稱寫在最前面）'],old:null};
+ const f={case:caseName};
+ const cl=seg('客戶');if(cl)f.client=cl;
+ const fee=seg('稿費').match(/\d+/);if(fee)f.fee=+fee[0];
+ const fa=seg('車資').match(/\d+/);if(fa)f.fare=+fa[0];
+ const me=seg('餐費').match(/\d+/);if(me)f.meal=+me[0];
+ const wd=dateTok(seg('工作日'));
+ let wdate=wd;
+ if(!wdate){const any=segs.flatMap(s=>s.v).find(t=>dateTok(t));if(any)wdate=dateTok(any)}
+ if(wdate)f.workDate=wdate;
+ if(seg('工作日')&&!wd)warn.push('工作日格式看不懂，請寫如 6/10');
+ const pd=dateTok(seg('入帳日')||seg('入帳'));if(pd)f.paidDate=pd;
+ const idt=dateTok(seg('請款日')||seg('請款'));if(idt)f.invoiceDate=idt;
+ const ed=dateTok(seg('預計入帳'));if(ed)f.expectedDate=ed;
+ if(status)f.status=status;
  const old=D.jobs.find(j=>j.case===f.case);
- if(f.status==='已入帳'&&!(old&&old.paidDate))f.paidDate=today();
- if(f.status==='已請款'&&!(old&&old.invoiceDate))f.invoiceDate=today();
+ if(f.status==='已入帳'&&!(old&&old.paidDate)&&!f.paidDate)f.paidDate=today();
+ if(f.status==='已請款'&&!(old&&old.invoiceDate)&&!f.invoiceDate)f.invoiceDate=today();
  if(!old){f.status=f.status||'進行中';f.workDate=f.workDate||today();f.draft='正式'}
  return {f,warn,old};
 }
@@ -411,7 +437,11 @@ function build(){
  const lastS=D.sales.filter(real).sort(byKey('date'))[0];
  const c=ctx();
  pend=lines.flatMap(l=>{
-  if(tab==='jobs'){const p=parseJob(l);if(!p)return [];return [{sheet:'接案',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}]}
+  if(tab==='jobs'){
+   const p=parseJob(l);if(!p)return [];
+   if(!p.f.case)return [{sheet:'錯誤',op:'none',f:{},warn:p.warn}];
+   return [{sheet:'接案',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}];
+  }
   if(tab==='mats'){const p=parseMat(l);if(!p)return [];return [{sheet:'材料',op:'add',f:p.f,warn:p.warn}]}
   if(tab==='prod'){const p=parseProd(l,c);if(!p)return [];return [{sheet:'商品',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}]}
   if(tab==='chan'){const p=parseChan(l);if(!p)return [];return [{sheet:'通路',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}]}
@@ -634,7 +664,6 @@ function monthOptions(){
  const s=new Set();ks.forEach(k=>(D[k]||[]).forEach(r=>{const m=mkOf(k,r);if(m)s.add(m)}));
  return [...s].sort().reverse();
 }
-const HINT_KEY=()=>HINT[tab]||'';
 function render(){
  ERR='';
  const g=groupOf(tab);
@@ -654,7 +683,7 @@ function render(){
  $('#entry').hidden=!NATIVE.includes(tab);$('#rankc').hidden=tab!=='prod';$('#repc').hidden=!isRep;
  $('#fship').hidden=!isCon;$('#fsettle').hidden=!isCon;$('#add').hidden=isCon;
  $('#c2c').hidden=true;$('#c3c').hidden=true;
- if(NATIVE.includes(tab)){$('#inp').placeholder=HINT_KEY().split('\n')[0];$('#hintbox').textContent=HINT_KEY()}
+ if(NATIVE.includes(tab)){$('#inp').placeholder=(HINT[tab]||'').split('\n')[0];$('#hintbox').textContent=HINT[tab]||''}
  const opts=monthOptions();
  if(MFL&&!opts.includes(MFL))MFL='';
  $('#mfl').innerHTML='<option value="">全部月份</option>'+opts.map(m=>`<option ${m===MFL?'selected':''}>${m}</option>`).join('');
@@ -737,7 +766,7 @@ function decorate(){
  $('#bm').textContent=BM?'結束批量':'批量管理';
  document.querySelectorAll('#list .row[data-k]').forEach(r=>{
   const k=r.dataset.k,rec=(D[k]||[])[+r.dataset.i];
-  r.querySelectorAll('.rowact,.dot').forEach(x=>x.remove());
+  r.querySelectorAll('.rowact').forEach(x=>x.remove());
   if(rec&&rec.id){
    const key=k+'|'+rec.id;
    const wrap=document.createElement('div');wrap.className='rowact';
@@ -761,7 +790,8 @@ function renderJobs(){
  $('#lt').textContent='接案紀錄';
  setList(rows.map(r=>{const st=r.status||'進行中';
   const chips=['已完稿','已請款','已入帳'].filter(s=>ST.indexOf(s)>ST.indexOf(st));
-  return `<div class="row${real(r)?'':' dr'}" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b>${real(r)?'':'<span class="tag st-draft">草稿</span>'}${stTag(st)}<div class="ln2">${esc(r.client||'')} · 稿費 ${nt(r.fee)}${r.paidDate?' · 入帳 '+esc(r.paidDate):''}</div>${BM?'':chips.map(s=>`<button class="chip" data-id="${esc(r.id)}" data-st="${s}">→ ${s}</button>`).join('')}</div>`}).join(''));
+  const sk=STKEY[st]||'doing';
+  return `<div class="row ss-${sk}${real(r)?'':' dr'}" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b>${real(r)?'':'<span class="tag st-draft">草稿</span>'}${stTag(st)}<div class="ln2">${esc(r.client||'')} · 稿費 ${nt(r.fee)}${r.workDate?' · 工作 '+esc(r.workDate):''}${r.paidDate?' · 入帳 '+esc(r.paidDate):''}</div>${BM?'':chips.map(s=>`<button class="chip c-${STKEY[s]}" data-id="${esc(r.id)}" data-st="${s}">→ ${s}</button>`).join('')}</div>`}).join(''));
 }
 async function quickStatus(id,st){
  const r=D.jobs.find(x=>x.id===id);if(!r)return;
