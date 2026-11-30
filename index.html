@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>廢柴男子．接案與製香帳務</title>
 <style>
-:root{--bg:#f6f1e9;--card:#fffdf8;--tx:#2e2820;--mu:#8c8175;--ln:#e7dfd2;--ac:#8a5a2b;--ac2:#c98a2b;--acbg:#f3e9dc;--ok:#4f7a5c;--wa:#c08a2e;--bad:#a9503d;--gray:#8c8175;--sh:0 1px 1px rgba(70,50,25,.04),0 2px 8px rgba(70,50,25,.04);color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#171410;--card:#221e19;--tx:#efe7da;--mu:#b0a595;--ln:#3a3229;--ac:#d9ad7c;--ac2:#e6b467;--acbg:#2e261d;--ok:#9fd1ae;--wa:#eab063;--bad:#eb9a86;--gray:#b0a595;--sh:none;color-scheme:dark}}
+:root{--bg:#f6f1e9;--card:#fffdf8;--tx:#2e2820;--mu:#8c8175;--ln:#e7dfd2;--ac:#8a5a2b;--ac2:#c98a2b;--acbg:#f3e9dc;--bad:#a9503d;--sh:0 1px 1px rgba(70,50,25,.04),0 2px 8px rgba(70,50,25,.04);--s-todo:#b5aa9c;--s-doing:#8c8175;--s-done:#c9962f;--s-inv:#c26a3d;--s-paid:#3f6b52;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#171410;--card:#221e19;--tx:#efe7da;--mu:#b0a595;--ln:#3a3229;--ac:#d9ad7c;--ac2:#e6b467;--acbg:#2e261d;--bad:#eb9a86;--sh:none;--s-todo:#8a8073;--s-doing:#b0a595;--s-done:#e6b467;--s-inv:#e8895f;--s-paid:#7fb391;color-scheme:dark}}
 body[data-g=jobs]{--ac:#5f7f6a;--ac2:#3f6b52;--acbg:#e8efe9}
 @media (prefers-color-scheme:dark){body[data-g=jobs]{--ac:#9dbfa6;--ac2:#b5d6bf;--acbg:#1f2a23}}
 body[data-g=jobs] .tabs button[data-g=jobs].on{background:#5f7f6a;box-shadow:0 2px 8px rgba(63,107,82,.25)}
@@ -35,15 +35,17 @@ button{font:inherit;cursor:pointer}
 .p{background:var(--ac);color:#fffdf8;border-color:var(--ac)}
 .d{color:var(--bad);border-color:var(--bad)}
 .chip{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--ac);background:none;color:var(--ac);margin:6px 6px 0 0;font:inherit;cursor:pointer}
-.chip.c-done{color:#b8862f;border-color:#b8862f}
-.chip.c-inv{color:#c26a3d;border-color:#c26a3d}
-.chip.c-paid{color:#3f6b52;border-color:#3f6b52;background:rgba(63,107,82,.08)}
+.chip.c-todo{color:var(--s-todo);border-color:var(--s-todo);border-style:dashed}
+.chip.c-done{color:var(--s-done);border-color:var(--s-done)}
+.chip.c-inv{color:var(--s-inv);border-color:var(--s-inv)}
+.chip.c-paid{color:var(--s-paid);border-color:var(--s-paid)}
+.chip.c-doing{color:var(--s-doing);border-color:var(--s-doing)}
 button:disabled{opacity:.5}
 textarea,input,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:9px;width:100%}
 label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
 .mu{color:var(--mu);font-size:13px}
-.warn{color:var(--wa);font-size:13px}
+.warn{color:#c08a2e;font-size:13px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;margin-bottom:12px}
 .st{background:var(--card);border:1px solid var(--ln);border-left:3px solid var(--ac);border-radius:14px;padding:11px 12px;box-shadow:var(--sh)}
 .st.clk{cursor:pointer}
@@ -55,11 +57,12 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 .fbar select{width:auto;min-width:120px}
 .row{position:relative;padding:12px 44px 12px 14px;border-top:1px solid var(--ln);border-left:3px solid var(--ac);cursor:pointer;margin-left:-2px}
 .row:first-child{border-top:0}
-.row.dr{border-left-color:var(--gray);border-left-style:dashed}
-.row.ss-doing{border-left-color:#8c8175}
-.row.ss-done{border-left-color:#b8862f}
-.row.ss-inv{border-left-color:#c26a3d}
-.row.ss-paid{border-left-color:#3f6b52}
+.row.dr{border-left-color:var(--s-todo);border-left-style:dashed}
+.row.ss-todo{border-left:4px dashed var(--s-todo)!important}
+.row.ss-doing{border-left:4px solid var(--s-doing)!important}
+.row.ss-done{border-left:4px solid var(--s-done)!important}
+.row.ss-inv{border-left:4px solid var(--s-inv)!important}
+.row.ss-paid{border-left:4px solid var(--s-paid)!important}
 .rowact{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
 .xb{width:30px;height:30px;border-radius:50%;border:1px solid var(--ln);background:var(--card);color:var(--mu);font-size:17px;line-height:1;cursor:pointer;padding:0}
 .xb:hover{color:var(--bad);border-color:var(--bad)}
@@ -70,10 +73,11 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 .ln2{font-size:12px;color:var(--mu);margin-top:3px}
 .pv{border:1px dashed var(--ac);border-radius:12px;padding:10px;margin:8px 0;font-size:14px;background:var(--bg)}
 .tag{font-size:11px;border:1px solid var(--ln);border-radius:999px;padding:0 7px;margin-left:5px;color:var(--mu);background:var(--bg)}
-.tag.st-doing{color:#8c8175;border-color:#8c8175}
-.tag.st-done{color:#b8862f;border-color:#b8862f}
-.tag.st-inv{color:#c26a3d;border-color:#c26a3d}
-.tag.st-paid{color:#fff;background:#3f6b52;border-color:#3f6b52}
+.tag.st-todo{color:var(--s-todo);border:1px dashed var(--s-todo)}
+.tag.st-doing{color:var(--s-doing);border-color:var(--s-doing)}
+.tag.st-done{color:var(--s-done);border-color:var(--s-done)}
+.tag.st-inv{color:var(--s-inv);border-color:var(--s-inv)}
+.tag.st-paid{color:#fff;background:var(--s-paid);border-color:var(--s-paid)}
 .tag.st-draft{color:var(--mu);border:1px dashed var(--mu)}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap}
 .lhd{margin:4px 2px 8px}
@@ -104,19 +108,6 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 #md,#dm{position:fixed;inset:0;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #dm{z-index:10}
 #mb,#dbx{background:var(--card);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.15)}
-:root{--s-doing:#8c8175;--s-done:#c9962f;--s-inv:#c26a3d;--s-paid:#3f6b52}
-@media (prefers-color-scheme:dark){:root{--s-doing:#b0a595;--s-done:#e6b467;--s-inv:#e8895f;--s-paid:#7fb391}}
-.row.ss-doing{border-left:4px solid var(--s-doing)!important}
-.row.ss-done{border-left:4px solid var(--s-done)!important}
-.row.ss-inv{border-left:4px solid var(--s-inv)!important}
-.row.ss-paid{border-left:4px solid var(--s-paid)!important}
-.tag.st-doing{color:var(--s-doing);border-color:var(--s-doing)}
-.tag.st-done{color:var(--s-done);border-color:var(--s-done)}
-.tag.st-inv{color:var(--s-inv);border-color:var(--s-inv)}
-.tag.st-paid{color:#fff;background:var(--s-paid);border-color:var(--s-paid)}
-.chip.c-done{color:var(--s-done);border-color:var(--s-done)}
-.chip.c-inv{color:var(--s-inv);border-color:var(--s-inv)}
-.chip.c-paid{color:var(--s-paid);border-color:var(--s-paid)}
 </style></head>
 <body><main>
 <div class="head"><h1>廢柴男子．接案與製香帳務</h1><div style="display:flex;gap:8px"><button id="refresh" class="b" title="重新讀取">↻</button><button id="gear" title="設定">⚙</button></div></div>
@@ -197,8 +188,8 @@ const agg=(rows,kf,vf)=>{const o={};rows.forEach(r=>{const k=kf(r);o[k]=(o[k]||0
 const pad=n=>String(n).padStart(2,'0');
 const dim=(y,m)=>pad(new Date(y,m,0).getDate());
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const ST=['進行中','已完稿','已請款','已入帳'];
-const STKEY={'進行中':'doing','已完稿':'done','已請款':'inv','已入帳':'paid'};
+const ST=['進行中','未完稿','已完稿','已請款','已入帳'];
+const STKEY={'進行中':'doing','未完稿':'todo','已完稿':'done','已請款':'inv','已入帳':'paid'};
 const CTYPES=['市集','網路','寄賣','其他'];
 const BARCOL={inc:'#4f7a5c',cost:'#8a5a2b',net:'#c98a2b',loss:'#a9503d',other:'#8c8175'};
 const BARSEQ=['#4f7a5c','#8a5a2b','#c98a2b','#a9503d','#8c8175'];
@@ -209,7 +200,7 @@ const GROUPS={
  shop:[[['sales','銷售'],['consign','寄售'],['stock','入庫']],[['prod','商品'],['mats','材料'],['chan','通路']],[['srep','報表']]]
 };
 const groupOf=t=>(t==='jobs'||t==='jrep')?'jobs':(t==='set'?'set':'shop');
-const HINT={jobs:'一行一案，欄位可以用關鍵字帶入，順序不限，例：\n案件 某館長專訪 客戶 OO雜誌 工作日 6/10 稿費 6500 已入帳\n已存在的案件只寫要更新的部分，例：案件 某館長專訪 已請款',
+const HINT={jobs:'一行一案，欄位可以用關鍵字帶入，順序不限，例：\n案件 某館長專訪 客戶 OO雜誌 工作日 6/10 稿費 6500 已入帳\n車餐延遲補報：加上「延遲」，補報日期寫「補報 6/20」，補報款項撥回寫「補報入帳 6/25」\n已存在的案件只寫要更新的部分，例：案件 某館長專訪 已請款',
   sales:'一行一場，例：西門 幽谷馥3 單價350 初光1 單價325 車資40 餐費165\n「西門」是簡稱，會自動對應西門紅樓創意市集；可加：收入1650、抽30、日期11/25',
   consign:'出貨：出貨 起璽 伽南香10 11/25 運費120\n結算：結算 起璽 伽南香售出6 單價350 退回1 實收2100 入帳11/30',
   stock:'一行一筆入庫，例：入庫 伽南香 8盒 11/25（批次編號自動產生）；期初庫存寫「入庫 伽南香 8盒 期初」',
@@ -287,7 +278,7 @@ function parseSales(line){
 }
 
 /* 接案：以欄位關鍵字帶入，順序不限，每個欄位後面接內容直到下一個關鍵字 */
-const JOBKEYS=['預計入帳','工作日','請款日','入帳日','入帳','請款','案件','客戶','稿費','車資','餐費','狀態'];
+const JOBKEYS=['預計入帳','補報入帳','補報日期','延遲補報','延遲','工作日','請款日','入帳日','入帳','請款','補報','案件','客戶','稿費','車資','餐費','狀態'];
 function parseJob(line){
  const toks=line.trim().split(/\s+/).filter(Boolean);if(!toks.length)return null;
  const segs=[{k:null,v:[]}];let cur=segs[0];
@@ -297,6 +288,7 @@ function parseJob(line){
   else cur.v.push(t);
  }
  const seg=k=>{const s=segs.find(x=>x.k===k);return s?s.v.join(' ').trim():''};
+ const has=k=>segs.some(x=>x.k===k);
  let status=null;
  segs.forEach(s=>{s.v=s.v.filter(t=>{if(!status&&ST.includes(t)){status=t;return false}return true})});
  const warn=[];
@@ -316,11 +308,15 @@ function parseJob(line){
  const pd=dateTok(seg('入帳日')||seg('入帳'));if(pd)f.paidDate=pd;
  const idt=dateTok(seg('請款日')||seg('請款'));if(idt)f.invoiceDate=idt;
  const ed=dateTok(seg('預計入帳'));if(ed)f.expectedDate=ed;
+ if(has('延遲補報')||has('延遲')){const v=seg('延遲補報')||seg('延遲');f.delayed=/否/.test(v)?'否':'是'}
+ const ld=dateTok(seg('補報日期')||seg('補報'));if(ld)f.lateDate=ld;
+ const lr=dateTok(seg('補報入帳'));if(lr)f.lateReimbursed=lr;
+ if(f.delayed==='是'&&!f.lateDate)warn.push('已標記延遲補報，但尚未填補報日期（可寫：補報 6/20）');
  if(status)f.status=status;
  const old=D.jobs.find(j=>j.case===f.case);
  if(f.status==='已入帳'&&!(old&&old.paidDate)&&!f.paidDate)f.paidDate=today();
  if(f.status==='已請款'&&!(old&&old.invoiceDate)&&!f.invoiceDate)f.invoiceDate=today();
- if(!old){f.status=f.status||'進行中';f.workDate=f.workDate||today();f.draft='正式'}
+ if(!old){f.status=f.status||'進行中';f.workDate=f.workDate||today();f.draft='正式';f.delayed=f.delayed||'否'}
  return {f,warn,old};
 }
 const UNIT=u=>u==='g'?'克':u;
@@ -494,7 +490,7 @@ function build(){
 function drawPv(){
  if(!pend.length){$('#pv').innerHTML='';return}
  $('#pv').innerHTML=pend.map(p=>{const f=p.f;let txt;
-  if(p.sheet==='接案')txt=[f.case,f.client,f.status,f.fee?nt(f.fee):'',f.workDate?'工作 '+f.workDate:'',f.paidDate?'入帳 '+f.paidDate:'',f.fare?'車資 '+f.fare:'',f.meal?'餐費 '+f.meal:''].filter(Boolean).join(' · ');
+  if(p.sheet==='接案')txt=[f.case,f.client,f.status,f.fee?nt(f.fee):'',f.workDate?'工作 '+f.workDate:'',f.paidDate?'入帳 '+f.paidDate:'',f.fare?'車資 '+f.fare:'',f.meal?'餐費 '+f.meal:'',f.delayed==='是'?'車餐延遲補報 '+(f.lateDate||'（待補報）'):'',f.lateReimbursed?'補報入帳 '+f.lateReimbursed:''].filter(Boolean).join(' · ');
   else if(p.sheet==='材料')txt=[f.date,f.name,(f.qty||'?')+(f.unit||''),f.price!=null?nt(f.price):'未填總價',f.supplier].filter(Boolean).join(' · ');
   else if(p.sheet==='商品')txt=[f.name,f.code?'代號 '+f.code:'',f.aliases?'別名 '+f.aliases:'',f.price!=null?'定價 '+nt(f.price):'',f.yield?'產出 '+f.yield+' 盒':'',f.ing?'粉材 '+f.ing:'',f.pack?'包材 '+f.pack:''].filter(Boolean).join(' · ');
   else if(p.sheet==='通路')txt=[f.name,f.type,f.alias?'簡稱 '+f.alias:'',f.commission!=null?'抽成 '+f.commission+'%':'',f.settle,f.note].filter(Boolean).join(' · ');
@@ -596,7 +592,11 @@ const comm=s=>inc(s)*N(s.commission)/100;
 const net=s=>inc(s)-comm(s)-exp(s);
 const real=r=>r.draft!=='草稿';
 const byKey=k=>(a,b)=>(b[k]||'').localeCompare(a[k]||'');
-const ji=r=>({c:'ss-'+(STKEY[r.status]||'doing'),k:'jobs',i:D.jobs.indexOf(r),n:r.case,s:(r.client||'')+' · '+(r.status||'')+(r.paidDate?' · 入帳 '+r.paidDate:''),a:N(r.fee)});
+const jobNote=r=>{
+ if(r.delayed!=='是')return '';
+ return ' · 車餐補報 '+(r.lateDate?esc(r.lateDate):'待補報')+(r.lateReimbursed?' · 補報已入帳 '+esc(r.lateReimbursed):(r.lateDate?' · 補報待入帳':''));
+};
+const ji=r=>({c:'ss-'+(STKEY[r.status]||'doing'),k:'jobs',i:D.jobs.indexOf(r),n:r.case,s:(r.client||'')+' · '+(r.status||'')+(r.paidDate?' · 入帳 '+r.paidDate:'')+(r.delayed==='是'?' · 車餐延遲補報':''),a:N(r.fee)});
 const si=(r,a)=>({k:'sales',i:D.sales.indexOf(r),n:r.market,s:(r.date||'')+' · '+(r.channel||''),a});
 
 /* ---------- 寄售計算（以入帳日歸月） ---------- */
@@ -641,10 +641,13 @@ function shiftP(q,d){
 }
 const prevR=()=>{const q=Object.assign({},RP);shiftP(q,-1);return rngOf(q.m,q.y,q.p)};
 const lastYearR=()=>rngOf(RP.m,RP.y-1,RP.p);
+/* 稿費依入帳日；一般車餐依入帳日；延遲補報的車餐依補報日期 */
 function jobsOf(R){
  const inR=d=>!!d&&d>=R.f&&d<=R.t;
  const jp=D.jobs.filter(j=>real(j)&&j.status==='已入帳'&&inR(j.paidDate));
- const fee=sum(jp,j=>N(j.fee)),cost=sum(jp,j=>N(j.fare)+N(j.meal));
+ const fee=sum(jp,j=>N(j.fee));
+ const costRows=D.jobs.filter(j=>real(j)&&(N(j.fare)+N(j.meal))>0&&(j.delayed==='是'?inR(j.lateDate):(j.status==='已入帳'&&inR(j.paidDate))));
+ const cost=sum(costRows,j=>N(j.fare)+N(j.meal));
  return {rows:jp,fee,n:jp.length,cost,net:fee-cost,byC:agg(jp,j=>j.client||'未填',j=>N(j.fee))};
 }
 const jobsWait=()=>sum(D.jobs.filter(j=>real(j)&&j.status!=='已入帳'),j=>N(j.fee));
@@ -728,8 +731,8 @@ function bars(list){
  return list.map((x,i)=>{const col=x.v<0?BARCOL.loss:BARSEQ[i%BARSEQ.length];
   return `<div class="br${x.on?' on':''}"${x.k?` data-m="${esc(x.k)}"`:''} title="${esc(x.l)}"><span>${esc(x.l)}</span><span class="bv">${x.t}</span><div class="bx"><i style="width:${Math.max(2,Math.abs(x.v)/mx*100)}%;background:${col}"></i></div></div>`}).join('')||'<div class="mu">尚無資料</div>'}
 function stTag(s){
- const m={'進行中':'st-doing','已完稿':'st-done','已請款':'st-inv','已入帳':'st-paid'};
- return `<span class="tag ${m[s]||''}">${esc(s||'')}</span>`;
+ const m={'未完稿':'st-todo','進行中':'st-doing','已完稿':'st-done','已請款':'st-inv','已入帳':'st-paid'};
+ return `<span class="tag ${m[s]||'st-doing'}">${esc(s||'進行中')}</span>`;
 }
 
 /* ---------- 列表：刪除、批量、搜尋與月份篩選 ---------- */
@@ -786,7 +789,6 @@ function decorate(){
    wrap.innerHTML=BM?`<input type="checkbox" class="ck" data-key="${esc(key)}"${SEL.has(key)?' checked':''}>`:`<button class="xb" data-key="${esc(key)}" title="刪除">×</button>`;
    r.appendChild(wrap);
   }
-  if(rec&&rec.draft==='草稿'){r.classList.add('dr')}else r.classList.remove('dr');
   const okQ=!QS||r.textContent.includes(QS);
   const okM=!MFL||(rec&&mkOf(k,rec)===MFL);
   r.hidden=!(okQ&&okM);
@@ -798,13 +800,14 @@ function renderJobs(){
  const rows=D.jobs.slice().sort(byKey('workDate')),r0=rows.filter(real);
  const paidR=r0.filter(r=>r.status==='已入帳'),waitR=r0.filter(r=>r.status!=='已入帳');
  const paid=sum(paidR,r=>N(r.fee)),wait=sum(waitR,r=>N(r.fee));
- DET={paid:{t:'已入帳稿費',sum:nt(paid),items:paidR.map(ji)},wait:{t:'待收款',sum:nt(wait),items:waitR.map(ji)},cnt:{t:'案件明細',sum:r0.length+' 件',items:r0.map(ji)}};
- setStats([['已入帳稿費',nt(paid),'paid'],['待收款',nt(wait),'wait'],['案件數',r0.length,'cnt']]);
+ const dPend=sum(r0.filter(r=>r.delayed==='是'&&!r.lateDate),r=>N(r.fare)+N(r.meal));
+ const dWait=sum(r0.filter(r=>r.delayed==='是'&&r.lateDate&&!r.lateReimbursed),r=>N(r.fare)+N(r.meal));
+ DET={paid:{t:'已入帳稿費',sum:nt(paid),items:paidR.map(ji)},wait:{t:'待收款',sum:nt(wait),items:waitR.map(ji)},cnt:{t:'案件明細',sum:r0.length+' 件',items:r0.map(ji)},dpend:{t:'未補報車餐',sum:nt(dPend),items:r0.filter(r=>r.delayed==='是'&&!r.lateDate).map(ji)},dwait:{t:'補報待入帳',sum:nt(dWait),items:r0.filter(r=>r.delayed==='是'&&r.lateDate&&!r.lateReimbursed).map(ji)}};
+ setStats([['已入帳稿費',nt(paid),'paid'],['待收款',nt(wait),'wait'],['案件數',r0.length,'cnt'],['未補報車餐',nt(dPend),'dpend'],['補報待入帳',nt(dWait),'dwait']]);
  $('#lt').textContent='接案紀錄';
  setList(rows.map(r=>{const st=r.status||'進行中';
-  const chips=['已完稿','已請款','已入帳'].filter(s=>ST.indexOf(s)>ST.indexOf(st));
-  const sk=STKEY[st]||'doing';
-  return `<div class="row ss-${sk}${real(r)?'':' dr'}" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b>${real(r)?'':'<span class="tag st-draft">草稿</span>'}${stTag(st)}<div class="ln2">${esc(r.client||'')} · 稿費 ${nt(r.fee)}${r.workDate?' · 工作 '+esc(r.workDate):''}${r.paidDate?' · 入帳 '+esc(r.paidDate):''}</div>${BM?'':chips.map(s=>`<button class="chip c-${STKEY[s]}" data-id="${esc(r.id)}" data-st="${s}">→ ${s}</button>`).join('')}</div>`}).join(''));
+  const chips=ST.filter(s=>ST.indexOf(s)>ST.indexOf(st));
+  return `<div class="row ss-${STKEY[st]||'doing'}${real(r)?'':' dr'}" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b>${real(r)?'':'<span class="tag st-draft">草稿</span>'}${stTag(st)}<div class="ln2">${esc(r.client||'')} · 稿費 ${nt(r.fee)}${r.workDate?' · 工作 '+esc(r.workDate):''}${r.paidDate?' · 入帳 '+esc(r.paidDate):''}</div>${r.delayed==='是'?`<div class="ln2">車餐延遲補報：${r.lateDate?'補報 '+esc(r.lateDate):'尚未補報'}${r.lateReimbursed?' · 補報已入帳 '+esc(r.lateReimbursed):(r.lateDate?' · 補報待入帳':'')}</div>`:''}${BM?'':chips.map(s=>`<button class="chip c-${STKEY[s]}" data-id="${esc(r.id)}" data-st="${s}">→ ${s}</button>`).join('')}</div>`}).join(''));
 }
 async function quickStatus(id,st){
  const r=D.jobs.find(x=>x.id===id);if(!r)return;
@@ -934,12 +937,12 @@ function renderJrep(){
  const R=curR(),J=jobsOf(R),P=jobsOf(prevR()),LY=jobsOf(lastYearR());
  const cmp=(a,b)=>b?(a>=b?'↑':'↓')+Math.round(Math.abs(a-b)/Math.abs(b)*100)+'%':'';
  DET={jrep:{t:R.label+' 入帳明細',sum:nt(J.fee),items:J.rows.map(ji)}};
- setStats([['期間入帳稿費',nt(J.fee)+' '+cmp(J.fee,P.fee),'jrep'],['去年同期',nt(LY.fee)+' '+cmp(J.fee,LY.fee)],['件數',J.n],['平均稿費',nt(J.n?J.fee/J.n:0)],['案件支出',nt(J.cost)],['淨額',nt(J.net)],['待收款（目前）',nt(jobsWait())]]);
+ setStats([['期間入帳稿費',nt(J.fee)+' '+cmp(J.fee,P.fee),'jrep'],['去年同期',nt(LY.fee)+' '+cmp(J.fee,LY.fee)],['件數',J.n],['平均稿費',nt(J.n?J.fee/J.n:0)],['案件支出（含補報）',nt(J.cost)],['淨額',nt(J.net)],['待收款（目前）',nt(jobsWait())]]);
  $('#c2t').textContent='各客戶入帳稿費';
  $('#c2').innerHTML=bars(Object.entries(J.byC).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:k,v,t:nt(v)})));
  $('#c2c').hidden=false;
  $('#lt').textContent='本期入帳案件';
-setList(J.rows.map(r=>`<div class="row ss-paid" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b><div class="ln2">${esc(r.client||'')} · 入帳 ${esc(r.paidDate||'')} · 稿費 ${nt(r.fee)}</div></div>`).join('')||'<div class="mu">本期沒有入帳紀錄</div>');
+ setList(J.rows.map(r=>`<div class="row" data-k="jobs" data-i="${D.jobs.indexOf(r)}"><b>${esc(r.case)}</b><div class="ln2">${esc(r.client||'')} · 入帳 ${esc(r.paidDate||'')} · 稿費 ${nt(r.fee)}${jobNote(r)}</div></div>`).join('')||'<div class="mu">本期沒有入帳紀錄</div>');
 }
 function renderSrep(c){
  c=c||ctx();
@@ -965,11 +968,11 @@ function analysisText(){
  const cold=D.prod.filter(p=>!M.q[p.name]).map(p=>p.name);
  const S=stockOf(c);
  return [
-  `【芳巽堂 ${R.label} 經營報表】資料日期 ${today()}`,'',
+  `【芳華堂 ${R.label} 經營報表】資料日期 ${today()}`,'',
   '一、整體',`總售價金額 ${nt(M.gross)}，淨利 ${nt(M.net)}（上期淨利 ${nt(P.net)}，變化 ${pct(M.net,P.net)}；去年同期淨利 ${nt(LY.net)}，變化 ${pct(M.net,LY.net)}）`,'',
   '二、直營（市集／網路）',`收入 ${nt(M.direct.inc)}、抽成 ${nt(M.direct.comm)}、場地交通等支出 ${nt(M.direct.exp)}、商品成本 ${nt(M.direct.cogs)}，淨利 ${nt(M.direct.net)}，共 ${M.direct.n} 場`,'',
   '三、寄售（寄賣店，依入帳日）',`售出 ${M.cons.sold} 盒、售價金額 ${nt(M.cons.gross)}、實收 ${nt(M.cons.recv)}、商品成本 ${nt(M.cons.cogs)}、耗損 ${M.cons.lostQ} 盒（成本 ${nt(M.cons.loss)}）、出貨運費與其他 ${nt(M.cons.fees)}，淨利 ${nt(M.cons.net)}`,'',
-  '四、接案',`入帳稿費 ${nt(J.fee)}（${J.n} 件），案件支出 ${nt(J.cost)}，淨額 ${nt(J.net)}；目前待收款 ${nt(jobsWait())}；上期入帳 ${nt(JP.fee)}`,'',
+  '四、接案',`入帳稿費 ${nt(J.fee)}（${J.n} 件），案件支出（含延遲補報）${nt(J.cost)}，淨額 ${nt(J.net)}；目前待收款 ${nt(jobsWait())}；上期入帳 ${nt(JP.fee)}`,'',
   '五、母通路淨利',Object.entries(M.chs).map(([k,v])=>k+' '+nt(v)).join('、')||'無','',
   '六、銷量',`熱銷：${qs.slice(0,3).map(x=>x[0]+' '+x[1]+'盒').join('、')||'無'}`,`本期沒賣出：${cold.join('、')||'無'}`,'',
   '七、庫存（目前）',`手上現貨 ${sum(S,x=>Math.max(0,x.hand))} 盒；寄放中 ${sum(S,x=>x.on)} 盒`,'',
@@ -1036,10 +1039,10 @@ function exportCSV(k){
 }
 
 /* ---------- 編輯表單 ---------- */
-const FJ=[['case','案件'],['client','客戶'],['status','狀態','sel',ST],['workDate','工作日','date'],['fee','稿費','num'],['invoiceDate','請款日','date'],['expectedDate','預計入帳日','date'],['paidDate','入帳日','date'],['fare','車資','num'],['meal','餐費','num'],['draft','紀錄狀態','sel',['正式','草稿']],['note','備註']];
+const FJ=[['case','案件'],['client','客戶'],['status','狀態','sel',ST],['workDate','工作日','date'],['fee','稿費','num'],['invoiceDate','請款日','date'],['expectedDate','預計入帳日','date'],['paidDate','入帳日','date'],['fare','車資','num'],['meal','餐費','num'],['delayed','車餐延遲補報','sel',['否','是']],['lateDate','補報日期（實際報帳的日期）','date'],['lateReimbursed','補報入帳日（補報款項撥回才填）','date'],['draft','紀錄狀態','sel',['正式','草稿']],['note','備註']];
 const FS=[['market','場次'],['date','日期','date'],['channel','通路','sel',()=>CHS()],['commission','抽成%','num'],['settle','收款方式','sel',['當場收款','事後結算']],['items','品項（例：幽谷馥3@350 初光1@325）'],['manualIncome','總收入（沒有品項時才填）','num'],['stall','攤位費','num'],['fare','車資','num'],['meal','餐費','num'],['lodging','住宿','num'],['other','雜支','num'],['paidDate','入帳日','date'],['draft','紀錄狀態','sel',['正式','草稿']],['note','備註']];
 const FORMS={
- jobs:{sheet:'接案',label:'接案紀錄',f:FJ,def:()=>({workDate:today()})},
+ jobs:{sheet:'接案',label:'接案紀錄',f:FJ,def:()=>({workDate:today(),delayed:'否'})},
  sales:{sheet:'銷售',label:'銷售紀錄',f:FS,def:()=>({date:today(),channel:chNames('市集')[0]||''})},
  ship:{sheet:'寄售出貨',label:'寄售出貨',f:[['date','出貨日','date'],['channel','寄賣店','sel',()=>chNames('寄賣')],['product','商品'],['qty','數量（盒）','num'],['fare','運費','num'],['other','其他費用','num'],['note','備註']],def:()=>({date:today()})},
  settle:{sheet:'寄售結算',label:'寄售結算（修改會同步更新對應銷售）',f:[['date','結算日','date'],['channel','寄賣店','sel',()=>chNames('寄賣')],['product','商品'],['sold','售出數量','num'],['price','售價（每盒）','num'],['commission','抽成%','num'],['received','實收金額（留空則自動算）','num'],['paidDate','入帳日（沒有入帳就留空）','date'],['returned','退回數量','num'],['lost','耗損數量','num'],['note','備註']],def:()=>({date:today()})},
