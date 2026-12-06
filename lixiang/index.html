@@ -8,14 +8,21 @@
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#0a1d16;--gold:#b99a52;--pale:#dcc994;--paper:#e9e3cf;--mist:#7f968a;--ember:#cf4631;--line:rgba(185,154,82,.22)}
-body.pp{color-scheme:light;--bg:#ece4cc;--gold:#8a6d2f;--pale:#2f4a3c;--paper:#1f2b25;--mist:#6b7d72;--ember:#b8382a;--line:rgba(138,109,47,.28)}
+html.day{color-scheme:light;--bg:#ece4cc;--gold:#8a6d2f;--pale:#2f4a3c;--paper:#1f2b25;--mist:#6b7d72;--ember:#b8382a;--line:rgba(138,109,47,.28)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100vh;background:linear-gradient(180deg,#0d241b,#0a1d16 70%) fixed;color:var(--paper);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;font-weight:300;line-height:1.8;padding-bottom:110px;overflow-x:hidden;transition:background .5s}
-body.pp{background:linear-gradient(180deg,#f3ecd8,#e6dcc0) fixed}
+html.day body{background:linear-gradient(180deg,#f3ecd8,#e6dcc0) fixed}
 body::before{content:"巽";position:fixed;right:-30px;top:40px;font-size:340px;font-weight:700;line-height:1;color:var(--gold);opacity:.045;pointer-events:none}
 .wrap{position:relative;max-width:520px;margin:0 auto;padding:40px 26px 20px}
 button{font:inherit;color:inherit}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:0;flex-wrap:wrap}
+.sitenav{display:flex;width:max-content;max-width:100%;margin:0 0 18px;border:1px solid var(--gold)}
+.sitenav a{padding:7px 18px;font-size:13px;letter-spacing:.2em;color:var(--gold);text-decoration:none}
+.sitenav a+a{border-left:1px solid var(--gold)}
+.sitenav a.on{background:var(--gold);color:#0a1d16}
+.themebtn{all:unset;cursor:pointer;font-size:12px;letter-spacing:.14em;color:var(--gold);border:1px solid var(--gold);padding:6px 12px;margin:0 0 18px;white-space:nowrap}
+.themebtn:hover{background:rgba(185,154,82,.12)}
 .brand{font-size:34px;font-weight:700;letter-spacing:.32em;color:var(--pale);line-height:1.2}
 .sub{font-size:13px;letter-spacing:.4em;color:var(--mist);margin-top:4px}
 .stick{margin:28px 0 6px;position:relative;height:22px}
@@ -40,9 +47,14 @@ textarea.fld{resize:vertical;line-height:1.9}
 .dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--gold)}
-.aimg{max-width:100%;display:block;margin:12px 0;border:1px solid var(--line)}
 .alink{color:var(--gold);word-break:break-all;text-decoration:none;border-bottom:1px solid var(--line)}
-.fn{font-size:13px;color:var(--mist)}
+.linkp{margin:6px 0;font-size:14px}
+.attrow{display:grid;grid-template-columns:1fr 1.4fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.attrow.new{margin-top:10px}
+.rmb{all:unset;cursor:pointer;font-size:12px;letter-spacing:.1em;color:var(--mist);padding:8px 2px;white-space:nowrap}
+.rmb:hover{color:var(--ember)}
+.linked{font-size:14px;color:var(--paper);line-height:1.9;margin-top:6px;border-left:2px solid var(--gold);padding:6px 0 6px 12px}
+.linked .ln{font-size:12px;color:var(--mist);letter-spacing:.04em}
 .tier{font-size:12px;letter-spacing:.3em;color:var(--gold);margin:28px 0 2px}
 .row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:18px;width:100%;padding:15px 4px;border-bottom:1px solid var(--line);transition:padding .25s,background .25s}
 .row:hover{padding-left:12px;background:linear-gradient(90deg,rgba(185,154,82,.08),transparent)}
@@ -108,7 +120,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .up button{all:unset;cursor:pointer;color:var(--gold);letter-spacing:.08em;border-bottom:1px solid var(--line)}
 .empty{padding:26px 2px;color:var(--mist);font-size:14px}
 .note{margin-top:34px;font-size:11px;color:var(--mist);letter-spacing:.06em;line-height:1.9}
-.area{width:100%;min-height:120px;background:#fbf7ea;border:1px solid var(--line);color:var(--paper);font:12px/1.6 monospace;padding:10px;margin:8px 0 6px;outline:0;resize:vertical}
+.area{width:100%;min-height:120px;background:#fbf7ea;border:1px solid var(--line);color:#1f2b25;font:12px/1.6 monospace;padding:10px;margin:8px 0 6px;outline:0;resize:vertical}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:22px 20px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 40%)}
 .in{max-width:480px;margin:0 auto;display:flex;align-items:flex-end;gap:14px;border-bottom:1px solid var(--gold)}
 .in input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--paper);font:inherit;font-size:15px;padding:10px 0;letter-spacing:.05em}
@@ -117,16 +129,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .stamp{position:fixed;left:50%;top:40%;border:3px solid var(--ember);color:var(--ember);padding:6px 16px;font-size:24px;font-weight:700;letter-spacing:.25em;background:rgba(255,250,240,.7);pointer-events:none;z-index:10;animation:stamp 1.1s ease forwards}
 @keyframes stamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.7)}25%{opacity:.95;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:.85}100%{opacity:0}}
-/* 導覽列：製香帳務／理香室 */
-.sitenav{display:flex;width:max-content;max-width:100%;margin:0 0 18px;border:1px solid var(--gold)}
-.sitenav a{padding:7px 18px;font-size:13px;letter-spacing:.2em;color:var(--gold);text-decoration:none}
-.sitenav a+a{border-left:1px solid var(--gold)}
-.sitenav a.on{background:var(--gold);color:#0a1d16}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap"><nav class="sitenav"><a href="../">製香帳務</a><a class="on" href="./">理香室</a></nav><div id="app"></div></div>
+<div class="wrap">
+ <div class="topbar">
+  <nav class="sitenav"><a href="../">製香帳務</a><a class="on" href="./">理香室</a></nav>
+  <button id="th" class="themebtn" onclick="toggleTheme()"></button>
+ </div>
+ <div id="app"></div>
+</div>
 <div class="toast" id="toast"></div>
 <div class="dock"><div class="in"><input id="inp" placeholder="放進靈感收件匣" autocomplete="off" aria-label="輸入想法"><button class="go" id="go" aria-label="放入收件匣">記</button></div></div>
 <script>
@@ -135,12 +148,12 @@ var SH=[
 {id:'paper',t:'香事考',s:'考',tier:0,d:'香事論文、古籍香譜與他家之說的摘要',f:['作者','出處'],st:['古籍香譜','科學論文','他家之說']},
 {id:'dir',t:'品牌方向',s:'向',tier:1,d:'確定的故事、語氣與工藝',f:[],st:['定稿','草稿']},
 {id:'asset',t:'視覺與包裝',s:'視',tier:1,d:'色票、字體、尺寸與印刷',f:['色碼','字體','尺寸'],st:['定稿','草稿']},
-{id:'rec',t:'香方',s:'方',tier:1,d:'配方、製程與版本',f:['香材','比例','萃取','製程','陰乾','版本'],st:['研萃','複調','已定案']},
+{id:'rec',t:'香方',s:'方',tier:1,d:'配方、製程與版本',f:['香材','比例','萃取','製程','陰乾','版本','商品代號'],st:['研萃','複調','已定案']},
 {id:'mat',t:'材料庫',s:'材',tier:1,d:'香材、產地與批次',f:['產地','批次','採購日','油脂狀況'],st:['在庫','用完']},
 {id:'log',t:'製作日誌',s:'誌',tier:1,d:'每批都記，異常另外標出',f:['日期','溫度','濕度','香材批次','關聯香方'],st:['正常','異常']},
 {id:'faq',t:'常見問答',s:'問',tier:1,d:'客人與 IG 常問的問題',f:[],st:[]},
 {id:'hist',t:'品牌沿革',s:'沿',tier:2,d:'從創立至今的里程碑',f:['日期'],st:[]},
-{id:'spec',t:'產品規格書',s:'規',tier:2,d:'對外使用，不含配方',f:['重量','燃燒時間','保存方式','價格','關聯香方'],st:['上架','未上架']},
+{id:'spec',t:'產品規格書',s:'規',tier:2,d:'對外使用，不含配方',f:['重量','燃燒時間','保存方式','價格','關聯香方','商品代號'],st:['上架','未上架']},
 {id:'todo',t:'待辦',s:'令',tier:3,d:'要做的事',f:[],st:[]}
 ];
 var TN=['上游 · 輸入與發想','中游 · 研發與定調','下游 · 沉澱與輸出','角落'];
@@ -149,12 +162,16 @@ var ERRS={key:'金鑰不對',nosheet:'找不到工作表，請確認分頁名稱
 var cfg=JSON.parse(localStorage.getItem('libCfg')||'{}');
 if(!cfg.key){try{cfg.key=JSON.parse(localStorage.getItem('ledgerCfg')||'{}').key||''}catch(e){cfg.key=''}}
 var D={};
-var S={v:'loading',vz:false,f:'全部',tb:'0'};
+var S={v:'loading',vz:false,f:'全部',tb:'0',ed:0,dr:null,att:[]};
+var LG=null;
 var $=function(i){return document.getElementById(i)};
 
 /* ---------- 基本工具 ---------- */
 function saveCfg(){localStorage.setItem('libCfg',JSON.stringify(cfg))}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function N(v){return Number(v)||0}
+function nt(n){return 'NT$'+Math.round(N(n)).toLocaleString()}
+function nc(n){return 'NT$'+(Math.round(N(n)*10)/10).toLocaleString()}
 function sh(id){return SH.filter(function(x){return x.id===id})[0]}
 function list(id){return D[id]||[]}
 function find(id,eid){return list(id).filter(function(e){return e.id===eid})[0]}
@@ -168,7 +185,18 @@ function toast(m){var t=$('toast');t.innerHTML=m;t.classList.add('show');clearTi
 function stamp(t){var s=document.createElement('div');s.className='stamp';s.textContent=t;document.body.appendChild(s);setTimeout(function(){s.remove()},1100)}
 function cp(t){var x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy');toast('已複製 '+t)}catch(e){toast('請手動複製 '+t)}document.body.removeChild(x)}
 
-/* ---------- 與 Apps Script 通訊（同一把金鑰，理香室自己的網址） ---------- */
+/* ---------- 白天／夜間 ---------- */
+function applyTheme(){
+  var t=localStorage.getItem('libTheme')==='day'?'day':'night';
+  document.documentElement.className=t==='day'?'day':'';
+  var b=$('th');if(b)b.textContent=t==='day'?'☾ 夜間':'☀ 白天';
+}
+function toggleTheme(){
+  var t=localStorage.getItem('libTheme')==='day'?'night':'day';
+  localStorage.setItem('libTheme',t);applyTheme();
+}
+
+/* ---------- 與理香室 Apps Script 通訊 ---------- */
 async function gget(){
   var u=new URL(cfg.url);
   u.searchParams.set('key',cfg.key);u.searchParams.set('action','all');
@@ -187,25 +215,63 @@ function addEntry(shelf,data){return gpost({sheet:shelf,action:'add',data:Object
 function updEntry(shelf,eid,data){return gpost({sheet:shelf,action:'update',id:eid,data:data})}
 function delEntry(shelf,eid){return gpost({sheet:shelf,action:'delete',id:eid})}
 async function refresh(){D=await gget();R()}
-/* 寫入後重新讀取；失敗時顯示訊息並回傳 null */
 async function mutate(fn){try{var r=await fn();await refresh();return r}catch(e){toast('儲存失敗：'+e.message);return null}}
 async function load(){
-  if(!cfg.url||!cfg.key){S={v:'setup',vz:false,f:'全部',tb:'0'};R();return}
-  try{D=await gget();S={v:'home',vz:false,f:'全部',tb:S.tb||'0'};R()}
-  catch(e){toast('讀取失敗：'+e.message);S={v:'setup',vz:false,f:'全部',tb:'0'};R()}
+  if(!cfg.url||!cfg.key){S.v='setup';R();return}
+  try{D=await gget();S.v='home';R()}
+  catch(e){toast('讀取失敗：'+e.message);S.v='setup';R()}
+}
+
+/* ---------- 與收支商品連結（唯讀） ---------- */
+function parseItems(t){return String(t||'').split(/\s+/).filter(Boolean).map(function(x){var m=x.match(/^(.+?)(\d+)$/);return m?{name:m[1],qty:+m[2]}:null}).filter(Boolean)}
+async function loadLedger(){
+  if(LG)return LG;
+  var lc={};try{lc=JSON.parse(localStorage.getItem('ledgerCfg')||'{}')}catch(e){}
+  if(!lc.url||!lc.key)return null;
+  var u=new URL(lc.url);
+  u.searchParams.set('key',lc.key);u.searchParams.set('action','all');u.searchParams.set('sheets','商品,材料');
+  var j=await (await fetch(u)).json();
+  if(!j.ok)throw new Error('收支連線失敗');
+  LG=j.data;return LG;
+}
+async function fillLinked(code){
+  var el=$('lk');if(!el)return;
+  code=String(code||'').trim().toUpperCase();
+  if(!code)return;
+  try{
+    var L=await loadLedger();
+    var el2=$('lk');if(!el2)return;
+    if(!L){el2.innerHTML='尚未設定收支連線，請先在收支頁填入網址與金鑰。';return}
+    var prods=L['商品']||[],mats=L['材料']||[];
+    var p=prods.filter(function(x){return String(x.code||'').toUpperCase()===code||x.name===code})[0];
+    if(!p){el2.innerHTML='收支裡找不到代號「'+esc(code)+'」';return}
+    var mm={};
+    mats.forEach(function(m){var a=mm[m.name]=mm[m.name]||{p:0,q:0};a.p+=N(m.price);a.q+=N(m.qty)});
+    var mc={};Object.keys(mm).forEach(function(k){mc[k]=mm[k].q?mm[k].p/mm[k].q:0});
+    var y=N(p.yield)||1,pw=0,pk=0,miss=[];
+    parseItems(p.ing).forEach(function(i){if(mc[i.name]==null){miss.push(i.name);return}pw+=i.qty*mc[i.name]/y});
+    parseItems(p.pack).forEach(function(i){if(mc[i.name]==null){miss.push(i.name);return}pk+=i.qty*mc[i.name]});
+    var t=pw+pk,pr=N(p.price),gm=pr&&t?Math.round((pr-t)/pr*100)+'%':'—';
+    el2.innerHTML='<div>'+esc(p.name)+'（代號 '+esc(p.code||'')+'）</div>'+
+      '<div class="ln">一般定價 '+nt(pr)+'　・　整批產出 '+esc(p.yield||'—')+' 盒</div>'+
+      '<div class="ln">粉材 '+nc(pw)+' ＋ 包材 '+nc(pk)+' ＝ 每盒成本 '+nc(t)+'　・　毛利 '+gm+'</div>'+
+      (miss.length?'<div class="ln" style="color:#cf4631">沒有進貨價的材料：'+esc(miss.join('、'))+'</div>':'')+
+      '<div class="ln">此處為收支端的資料，唯讀顯示。</div>';
+  }catch(e){var el3=$('lk');if(el3)el3.textContent='讀取收支失敗：'+e.message}
 }
 
 /* ---------- 畫面 ---------- */
 function R(){
   var f={loading:vLoading,setup:vSetup,home:vHome,shelf:vShelf,entry:vEntry,tools:vTools}[S.v];
-  document.body.className=(S.v==='home'||S.v==='loading'||S.v==='setup')?'':'pp';
   $('app').innerHTML=f();
+  applyTheme();
   if(S.v==='home'){
     var p=Math.min(100,total()*4);
     setTimeout(function(){var a=$('fill'),m=$('emb');if(a){a.style.width=p+'%';m.style.left=p+'%'}},60);
     var tr=document.querySelector('.track');
     if(tr)tr.onscroll=function(){var i=Math.round(tr.scrollLeft/tr.clientWidth);document.querySelectorAll('.dots i').forEach(function(d,j){d.className=j===i?'on':''})};
   }
+  if(S.v==='entry'&&!S.ed){var lk=$('lk');if(lk)fillLinked(lk.dataset.code)}
 }
 function vLoading(){return '<div class="brand">芳巽堂</div><div class="sub">理香室</div><div class="empty">讀取中…</div>'}
 
@@ -218,7 +284,7 @@ function vSetup(){
 async function saveSetup(){
   cfg={url:$('c_url').value.trim(),key:$('c_key').value.trim()};
   saveCfg();
-  S={v:'loading',vz:false,f:'全部',tb:'0'};R();
+  S.v='loading';R();
   await load();
 }
 
@@ -232,7 +298,7 @@ function vHome(){
   h+='<div class="track">'+slides.join('')+'</div><div class="dots">'+slides.map(function(_,i){return '<i class="'+(i===0?'on':'')+'"></i>'}).join('')+'</div>';
   var TB=[['0','上游'],['1','中游'],['2','下游'],['3','待辦']];var tb=S.tb||'0';
   h+='<div class="tabs">'+TB.map(function(x){return '<button class="'+(tb===x[0]?'on':'')+'" onclick="tb_(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div><div class="tier">'+TN[+tb]+'</div>'+SH.filter(function(s){return s.tier===+tb}).map(row).join('');
-  h+='<div style="margin-top:22px"><button class="act" onclick="S={v:\'tools\'};R()">匯出備份</button>　<button class="act" onclick="S={v:\'setup\'};R()">連線設定</button></div>';
+  h+='<div style="margin-top:22px"><button class="act" onclick="S.v=\'tools\';R()">匯出備份</button>　<button class="act" onclick="S.v=\'setup\';R()">連線設定</button></div>';
   h+='<div class="note">內容存在 Google 試算表「芳巽堂理香室」，每週日自動備份到雲端硬碟。<br>示範內容可直接編輯或刪除。</div></div>';
   return h;
 }
@@ -248,8 +314,8 @@ function srch(q){
   })});
   Rs.innerHTML='<div class="zh"><div><p>搜尋結果</p></div></div>'+(h||'<div class="empty">找不到相關內容。</div>');
 }
-function shelf(id){S={v:'shelf',sid:id,f:'全部',vz:false,tb:S.tb};R();scrollTo(0,0)}
-function home(){S={v:'home',vz:false,f:'全部',tb:S.tb||'0'};R();scrollTo(0,0)}
+function shelf(id){S=Object.assign({},S,{v:'shelf',sid:id,f:'全部',vz:false,ed:0,dr:null,att:[]});R();scrollTo(0,0)}
+function home(){S=Object.assign({},S,{v:'home',vz:false,f:'全部',ed:0,dr:null,att:[]});R();scrollTo(0,0)}
 function tb_(x){S.tb=x;R()}
 function setF(f){S.f=f;S.dc=0;R()}
 function sub(s,e){
@@ -278,21 +344,35 @@ function vShelf(){
   if(s.id==='todo')return h+items.map(function(e){return '<div class="td"><button class="chk" onclick="tg(\''+e.id+'\')">'+(e.g==='完成'?'✓':'')+'</button><span class="'+(e.g==='完成'?'dn':'')+'">'+esc(e.t)+'</span></div>'}).join('');
   return h+pre+items.map(function(e){return card(s,e)}).join('');
 }
-function ent(sid,eid){S={v:'entry',sid:sid,eid:eid,ed:0,dc:0,f:S.f,tb:S.tb};R();scrollTo(0,0)}
+function ent(sid,eid){S=Object.assign({},S,{v:'entry',sid:sid,eid:eid,ed:0,dc:0,dr:null,att:[]});R();scrollTo(0,0)}
+
+/* 附件：每個連結有顯示名稱與網址，皆可編輯 */
+function attViewHTML(a){
+  a=a||[];if(!a.length)return '';
+  return '<div class="lb">附件連結</div>'+a.map(function(x){return '<p class="linkp"><a class="alink" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.n||x.u)+' ↗</a></p>'}).join('');
+}
+function attEditHTML(atts){
+  return '<div class="lb">附件連結</div>'+atts.map(function(a,i){
+    return '<div class="attrow"><input class="fld" value="'+esc(a.n)+'" placeholder="顯示名稱" oninput="setAtt('+i+',\'n\',this.value)"><input class="fld" value="'+esc(a.u)+'" placeholder="https://…" oninput="setAtt('+i+',\'u\',this.value)"><button class="rmb" onclick="rmAtt('+i+')">移除</button></div>';
+  }).join('')+
+  '<div class="attrow new"><input class="fld" id="x_ln" placeholder="顯示名稱（例：IG 貼文）"><input class="fld" id="x_lu" placeholder="https://…"><button class="rmb" onclick="addLink()">加入</button></div>';
+}
 
 function vEntry(){
   var s=sh(S.sid),e=find(S.sid,S.eid);
   if(!s||!e)return '<button class="back" onclick="home()">返回</button><div class="empty">找不到這則內容（可能已被刪除）。</div>';
-  var f=e.f||{};
   var h='<button class="back" onclick="shelf(\''+s.id+'\')">返回'+s.t+'</button>';
   if(S.ed){
-    h+='<div class="rd"><div class="lb">標題</div><input class="fld" id="x_t" value="'+esc(e.t)+'">';
-    if(s.st.length)h+='<div class="lb">'+(s.id==='rec'?'系列':s.id==='log'?'結果':s.id==='paper'?'分類':'狀態')+'</div><input class="fld" id="x_g" value="'+esc(e.g)+'">';
-    s.f.forEach(function(k,n){h+='<div class="lb">'+k+'</div><input class="fld" id="x_f'+n+'" value="'+esc(f[k])+'">'});
-    h+='<div class="lb">內容</div><div class="hint">'+PR[s.id]+'</div><textarea class="fld" id="x_b" rows="8">'+esc(e.b)+'</textarea></div>';
-    h+='<div class="bar2"><button class="gd" onclick="sv_()">儲存</button><button class="mu" onclick="S.ed=0;R()">取消</button></div>';
+    var d=S.dr||e,df=d.f||{},atts=S.att||[];
+    h+='<div class="rd"><div class="lb">標題</div><input class="fld" id="x_t" value="'+esc(d.t)+'">';
+    if(s.st.length)h+='<div class="lb">'+(s.id==='rec'?'系列':s.id==='log'?'結果':s.id==='paper'?'分類':'狀態')+'</div><input class="fld" id="x_g" value="'+esc(d.g)+'">';
+    s.f.forEach(function(k,n){h+='<div class="lb">'+k+'</div><input class="fld" id="x_f'+n+'" value="'+esc(df[k])+'">'});
+    h+='<div class="lb">內容</div><div class="hint">'+PR[s.id]+'</div><textarea class="fld" id="x_b" rows="8">'+esc(d.b)+'</textarea>';
+    h+=attEditHTML(atts);
+    h+='</div><div class="bar2"><button class="gd" onclick="sv_()">儲存</button><button class="mu" onclick="cancelEdit()">取消</button></div>';
     return h;
   }
+  var f=e.f||{};
   h+='<div class="rd">'+(e.g?'<div class="tg'+(e.g==='異常'?' bad':'')+'" style="margin-top:20px">'+esc(e.g)+'</div>':'<div style="height:20px"></div>')+'<h1>'+esc(e.t)+'</h1>';
   if(s.id==='asset'&&isHex(f.色碼)){var c=f.色碼.charAt(0)==='#'?f.色碼:'#'+f.色碼;h+='<div class="big" style="background:'+esc(c)+'"></div>'}
   var ks=Object.keys(f).filter(function(k){return f[k]!==''&&f[k]!=null});
@@ -300,9 +380,40 @@ function vEntry(){
   if(s.id==='rec')h+=ratioHTML(f.比例);
   var ps=(e.b||'').split('\n').filter(function(x){return x.trim()});
   h+=ps.map(function(x,i){return '<p'+(i===0&&(s.id==='dir'||s.id==='hist'||s.id==='faq')?' class="dc"':'')+'>'+esc(x)+'</p>'}).join('')+'</div>';
+  if((s.id==='rec'||s.id==='spec')&&(f.商品代號||'').trim())h+='<div class="lb">收支商品</div><div class="linked" id="lk" data-code="'+esc(f.商品代號)+'">讀取中…</div>';
+  h+=attViewHTML(e.a);
   if(s.id==='idea')h+='<div class="lb">升級為</div><div class="up">'+[['dir','品牌方向'],['rec','香方'],['hist','品牌沿革'],['faq','常見問答'],['todo','待辦']].map(function(x){return '<button onclick="up(\''+e.id+'\',\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
-  h+='<div class="bar2"><button onclick="S.ed=1;R()">編輯</button><button class="mu" onclick="del()">'+(S.dc?'再按一次確認刪除':'刪除')+'</button></div>';
+  h+='<div class="bar2"><button onclick="startEdit()">編輯</button><button class="mu" onclick="del()">'+(S.dc?'再按一次確認刪除':'刪除')+'</button></div>';
   return h;
+}
+
+/* ---------- 編輯狀態管理 ---------- */
+function startEdit(){
+  var e=find(S.sid,S.eid);if(!e)return;
+  S.dr=JSON.parse(JSON.stringify(e));
+  S.att=JSON.parse(JSON.stringify(e.a||[]));
+  S.ed=1;R();
+}
+/* 把畫面上未儲存的文字先存進草稿，避免新增連結時被清掉 */
+function collectDraft(){
+  if(!S.ed||!S.dr)return;
+  var s=sh(S.sid),g=function(i){var x=$(i);return x?x.value:null};
+  var t=g('x_t');if(t!==null)S.dr.t=t;
+  var gg=g('x_g');if(gg!==null)S.dr.g=gg;
+  var b=g('x_b');if(b!==null)S.dr.b=b;
+  S.dr.f=S.dr.f||{};
+  s.f.forEach(function(k,n){var v=g('x_f'+n);if(v!==null)S.dr.f[k]=v});
+}
+function cancelEdit(){S.ed=0;S.dr=null;S.att=[];R()}
+function setAtt(i,k,v){if(S.att&&S.att[i])S.att[i][k]=v}
+function rmAtt(i){collectDraft();S.att.splice(i,1);R()}
+function addLink(){
+  collectDraft();
+  var n=($('x_ln').value||'').trim(),u=($('x_lu').value||'').trim();
+  if(!/^https?:\/\//i.test(u)){toast('請輸入以 https:// 或 http:// 開頭的網址');return}
+  S.att=S.att||[];
+  S.att.push({k:'link',n:n||u.replace(/^https?:\/\//i,'').split('/')[0],u:u});
+  R();
 }
 
 /* ---------- 新增、修改、刪除、待辦、升級 ---------- */
@@ -310,22 +421,22 @@ async function nw(){
   var s=sh(S.sid);
   var data={t:'未命名',g:s.id==='log'?'正常':(s.st[0]||''),b:'',f:E(s.f),a:[]};
   var r=await mutate(function(){return addEntry(s.id,data)});
-  if(r&&r.id){S={v:'entry',sid:s.id,eid:r.id,ed:1,dc:0,f:S.f,tb:S.tb};R();scrollTo(0,0)}
+  if(r&&r.id){S=Object.assign({},S,{v:'entry',sid:s.id,eid:r.id,ed:1,dc:0,dr:{t:'未命名',g:data.g,b:'',f:E(s.f)},att:[]});R();scrollTo(0,0)}
 }
 async function sv_(){
-  var s=sh(S.sid),e=find(S.sid,S.eid);
-  var v=function(i){var x=$(i);return x?x.value:''};
-  var f={};s.f.forEach(function(k,n){f[k]=v('x_f'+n).trim()});
-  var data={t:v('x_t').trim()||'未命名',b:$('x_b').value,f:f};
-  if(s.st.length)data.g=v('x_g').trim();
+  collectDraft();
+  var s=sh(S.sid),e=find(S.sid,S.eid),dr=S.dr||{},df=dr.f||{};
+  var f={};s.f.forEach(function(k){f[k]=String(df[k]==null?'':df[k]).trim()});
+  var data={t:String(dr.t||'').trim()||'未命名',b:dr.b||'',f:f,a:S.att||[]};
+  if(s.st.length)data.g=String(dr.g||'').trim();
   var r=await mutate(function(){return updEntry(s.id,e.id,data)});
-  if(r!==null){S.ed=0;R();toast('已儲存')}
+  if(r!==null){S.ed=0;S.dr=null;S.att=[];R();toast('已儲存')}
 }
 async function del(){
   if(!S.dc){S.dc=1;R();return}
   var s=sh(S.sid),eid=S.eid;
   var r=await mutate(function(){return delEntry(s.id,eid)});
-  if(r!==null){S={v:'shelf',sid:s.id,f:'全部',vz:false,tb:S.tb};R();toast('已刪除')}
+  if(r!==null){S=Object.assign({},S,{v:'shelf',sid:s.id,f:'全部',vz:false,dc:0});R();toast('已刪除')}
 }
 async function tg(eid){
   var e=find('todo',eid);if(!e)return;
@@ -341,7 +452,7 @@ async function up(eid,to){
     {sheet:to,action:'add',data:data},
     {sheet:'idea',action:'delete',id:eid}
   ]})});
-  if(r!==null){S={v:'shelf',sid:'idea',f:'全部',vz:false,tb:S.tb};R();stamp('升級');toast('已升級至「'+t.t+'」')}
+  if(r!==null){S=Object.assign({},S,{v:'shelf',sid:'idea',f:'全部',vz:false});R();stamp('升級');toast('已升級至「'+t.t+'」')}
 }
 async function addIdea(){
   var v=$('inp').value.trim();if(!v)return;
@@ -350,7 +461,7 @@ async function addIdea(){
   if(r!==null){$('inp').value='';toast('已放進靈感收件匣')}
 }
 
-/* ---------- 視覺化：溫濕度、月曆、材料關聯、色票、比例 ---------- */
+/* ---------- 視覺化：色票、溫濕度、月曆、材料關聯、比例 ---------- */
 function swatches(){
   var L=list('asset').filter(function(e){return isHex((e.f||{}).色碼)});
   return L.length?'<div class="swatches">'+L.map(function(e){var c=e.f.色碼.charAt(0)==='#'?e.f.色碼:'#'+e.f.色碼;return '<button class="sw" onclick="cp(\''+esc(c)+'\')"><i style="background:'+esc(c)+'"></i><span><b>'+esc(e.t)+'</b>'+esc(c)+'</span></button>'}).join('')+'</div>':'';
@@ -389,7 +500,7 @@ function net(){
 function ratio(s){var re=/([^\d\s\/、,，:：]+)\s*(\d+(?:\.\d+)?)/g,m,a=[];while((m=re.exec(s||'')))a.push([m[1],parseFloat(m[2])]);return a.length>1?a:null}
 function ratioHTML(s){
   var a=ratio(s);if(!a)return '';
-  var tot=a.reduce(function(x,y){return x+y[1]},0),cols=['#8a6d2f','#4d6b5c','#cf4631','#dcc994','#6f8f7b','#2f4a3c'];
+  var tot=a.reduce(function(x,y){return x+y[1]},0),cols=['#8a6d2f','#4d6b5c','#cf4631','#dcc94a','#6f8f7b','#2f4a3c'];
   return '<div class="lb">香材比例</div><div class="rbar">'+a.map(function(x,i){return '<i style="width:'+(x[1]/tot*100)+'%;background:'+cols[i%cols.length]+'" title="'+esc(x[0])+' '+x[1]+'"></i>'}).join('')+'</div><div class="rleg">'+a.map(function(x,i){return '<span><span style="color:'+cols[i%cols.length]+'">■</span> '+esc(x[0])+' <b>'+Math.round(x[1]/tot*100)+'%</b></span>'}).join('')+'</div>';
 }
 
@@ -404,6 +515,7 @@ function cpAll(){var x=$('ex');x.select();try{document.execCommand('copy');toast
 /* ---------- 啟動 ---------- */
 $('go').onclick=addIdea;
 $('inp').onkeydown=function(e){if(e.key==='Enter')addIdea()};
+$('url_fallback_guard')
 R();
 load();
 </script>
