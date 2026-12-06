@@ -112,10 +112,23 @@ label{display:block;font-size:13px;color:var(--mu);margin:9px 0 3px}
 #md,#dm{position:fixed;inset:0;background:rgba(40,30,20,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 #dm{z-index:10}
 #mb,#dbx{background:var(--card);width:100%;max-width:560px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.15)}
-</style></head>
+.sitenav{display:flex;justify-content:flex-end;margin:-4px 2px 6px}
+.sitenav a{font-size:13px;letter-spacing:.14em;color:var(--ac);text-decoration:none;border-bottom:1px solid var(--ln);padding-bottom:2px}
+:root{--bg:#f3eee1;--card:#fbf8ef;--tx:#2b2a22;--mu:#7d7566;--ln:#e2d9c4;--ac:#8a6d2f;--acbg:#f1ead8}
+body[data-g=jobs]{--ac:#3f6b52;--ac2:#2f4a3c;--acbg:#e6ede6}
+body[data-g=shop]{--ac:#8a6d2f;--ac2:#b99a52;--acbg:#f1ead8}
+.tabs button[data-g=jobs].on{background:#3f6b52}
+.tabs button[data-g=shop].on{background:#8a6d2f}
+h1{font-family:"Noto Serif TC","Songti TC",serif;letter-spacing:.12em}
+@media (prefers-color-scheme:dark){
+:root{--bg:#1a1812;--card:#24211a;--tx:#ece5d3;--mu:#a59c89;--ln:#3a3429;--acbg:#2b271e}
+body[data-g=jobs]{--ac:#9cc2a8;--ac2:#b5d6bf;--acbg:#1f2a23}
+body[data-g=shop]{--ac:#d9b77c;--ac2:#e6b467;--acbg:#2b271e}
+}</style></head>
 <body><main>
 <div class="head"><h1>廢柴男子．接案與製香帳務</h1><div style="display:flex;gap:8px"><button id="refresh" class="b" title="重新讀取">↻</button><button id="gear" title="設定">⚙</button></div></div>
-<div class="tabs" id="gtabs"><button data-g="jobs">廢柴男子接案工作室</button><button data-g="shop">芳巽堂</button></div>
+<nav class="sitenav"><a href="lixiang/">理香室 ›</a></nav>
+ <div class="tabs" id="gtabs"><button data-g="jobs">廢柴男子接案工作室</button><button data-g="shop">芳巽堂</button></div>
 <div class="subwrap" id="subwrap" hidden></div>
 
 <section id="setp" hidden>
