@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>廢柴男子．接案與製香帳務</title>
+<title>廢柴男子工作台</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a1d16;--card:#10271e;--tx:#e9e3cf;--pale:#dcc994;--mu:#7f968a;--gold:#b99a52;--ln:rgba(185,154,82,.22);--bad:#cf4631;--warn:#e0a85c}
@@ -11,23 +11,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 main{max-width:760px;margin:0 auto;padding:14px 16px 28px}
-h1{font-size:19px;font-weight:700;letter-spacing:.14em;color:var(--pale);margin:0}
+h1{font-size:21px;font-weight:700;letter-spacing:.16em;color:var(--pale);margin:0}
 h2{font-size:13px;color:var(--mu);font-weight:500;letter-spacing:.1em;margin:0}
-.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 14px}
 .hbtn{background:none;border:1px solid var(--ln);color:var(--gold);width:36px;height:36px;border-radius:4px}
 .hbtn.on{border-color:var(--gold);background:rgba(185,154,82,.12)}
-.sitenav{display:flex;width:max-content;max-width:100%;margin:0 0 14px;border:1px solid var(--gold)}
-.sitenav a{padding:7px 18px;font-size:13px;letter-spacing:.2em;color:var(--gold);text-decoration:none}
-.sitenav a+a{border-left:1px solid var(--gold)}
-.sitenav a.on{background:var(--gold);color:#0a1d16}
-.gtabs{display:flex;gap:24px;border-bottom:1px solid var(--ln);margin-bottom:12px}
-.gtabs button{background:none;border:0;padding:8px 2px;color:var(--mu);font-size:14px;letter-spacing:.12em;border-bottom:2px solid transparent}
-.gtabs button.on{color:var(--pale);border-bottom-color:var(--gold)}
+.ident{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 14px}
+.ident button{padding:14px 8px;border:1px solid var(--gold);background:none;color:var(--gold);font-size:17px;letter-spacing:.22em;border-radius:4px}
+.ident button.on{background:var(--gold);color:#0a1d16;font-weight:500}
+.tabsx{display:flex;gap:24px;border-bottom:1px solid var(--ln);margin-bottom:10px;overflow-x:auto}
+.tabsx button{background:none;border:0;padding:8px 2px;color:var(--mu);font-size:15px;letter-spacing:.12em;border-bottom:2px solid transparent;flex:none}
+.tabsx button.on{color:var(--pale);border-bottom-color:var(--gold)}
 .subwrap{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;margin-bottom:8px}
 .subwrap button{flex:none;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--card);font-size:14px;white-space:nowrap}
 .subwrap button.on{background:var(--gold);border-color:var(--gold);color:#0a1d16}
 .sep{flex:none;width:1px;height:20px;background:var(--ln)}
-.ctitle{font-size:12px;color:var(--gold);letter-spacing:.14em;margin:0 0 8px}
 #banner{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;margin-bottom:10px;border:1px solid var(--ln)}
 .card{background:var(--card);border:1px solid var(--ln);padding:14px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;margin-bottom:12px}
@@ -106,9 +104,6 @@ details.pg[open]>summary::after{content:"－"}
 .br>.bx i{display:block;height:100%}
 .br.on{background:#0d2219;box-shadow:inset 0 0 0 1px var(--ln)}
 .rr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tabsx{display:flex;gap:18px;margin:6px 0 12px;overflow-x:auto}
-.tabsx button{background:none;border:0;color:var(--mu);font-size:13px;letter-spacing:.1em;padding:4px 0;border-bottom:1px solid transparent;flex:none}
-.tabsx button.on{color:var(--pale);border-bottom-color:var(--gold)}
 .ex{margin-top:6px}
 .ex summary{font-size:12px;color:var(--gold);cursor:pointer}
 .ex pre{font:inherit;font-size:12px;color:var(--mu);white-space:pre-wrap;background:#0d2219;padding:8px;margin:6px 0 0}
@@ -125,16 +120,17 @@ details.pg[open]>summary::after{content:"－"}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><main>
-<div class="head"><h1>廢柴男子．接案與製香帳務</h1><div style="display:flex;gap:8px"><button id="refresh" class="hbtn" title="重新讀取">↻</button><button id="gear" class="hbtn" title="設定">⚙</button></div></div>
-<nav class="sitenav"><a class="on" href="./">製香帳務</a><a href="lixiang/">理香室</a></nav>
-<div class="gtabs" id="gtabs"><button data-g="jobs">廢柴男子接案工作室</button><button data-g="shop">芳巽堂</button></div>
-<div class="subwrap" id="subwrap" hidden></div>
+<div class="head"><h1>廢柴男子工作台</h1><div style="display:flex;gap:8px"><button id="refresh" class="hbtn" title="重新讀取">↻</button><button id="gear" class="hbtn" title="設定">⚙</button></div></div>
+<div class="ident" id="ident" hidden><button data-id="jobs">接案工作室</button><button data-id="shop">芳巽堂</button></div>
+<div class="tabsx" id="layer2" hidden></div>
+<div class="subwrap" id="layer3" hidden></div>
 
 <section id="setp" hidden>
  <div class="card">
   <h2>連線設定（只存在這台裝置的瀏覽器，不會放進程式）</h2>
   <label>Apps Script 網址</label><input id="url" placeholder="https://script.google.com/macros/s/…/exec">
   <label>金鑰</label><input id="key" type="password">
+  <label>一滴精油約幾 ml（預設 0.05，濃稠的油可自行調高）</label><input id="dropml" type="number" step="0.001" min="0.001">
   <div class="btns"><button class="b p" id="save">儲存設定</button><button class="b" id="ping">測試連線</button></div>
   <div id="smsg" class="mu"></div>
  </div>
@@ -146,7 +142,6 @@ details.pg[open]>summary::after{content:"－"}
 </section>
 
 <section id="mainp">
- <div class="ctitle" id="ctitle" hidden></div>
  <img id="banner" alt="" hidden>
  <div class="card" id="entry">
   <textarea id="inp" rows="3"></textarea>
@@ -208,23 +203,27 @@ const CTYPES=['市集','網路','寄賣','其他'];
 const CAT1=['線香','煉香','塔香','印香','噴霧'];
 const LINES=['神行島嶼','星天日和'];
 const PSTAT=['試做中','定案','停售'];
+const MATCAT=['粉材','精油','包材','其他'];
 const BARCOL={loss:'#cf4631'};
 const BARSEQ=['#b99a52','#7fa88f','#dcc994','#cf4631','#6f8f7b'];
+/* 單位：滴、ml、克；滴與 ml 為液體，克為粉材 */
+const UNIT_ALIAS={'滴':'滴','ml':'ml','mL':'ml','ML':'ml','毫升':'ml','克':'克','g':'克'};
+const RE_ITEM=/^(.+?)(\d+(?:\.\d+)?)(滴|ml|mL|ML|毫升|克|g)?(?:@(\d+))?$/;
+const dropMl=()=>{const v=parseFloat(localStorage.getItem('dropMl'));return v>0?v:0.05};
 /* 拼音首字母（常用字）；未收錄的字會提示手動輸入代號 */
 const PY={沉:'C',香:'X',伽:'J',南:'N',旃:'Z',檀:'T',初:'C',光:'G',幽:'Y',谷:'G',馥:'F',月:'Y',相:'X',柏:'B',聖:'S',木:'M',雪:'X',松:'S',龍:'L',腦:'N',薄:'B',荷:'H',艾:'A',桂:'G',花:'H',茶:'C',玫:'M',瑰:'G',蘭:'L',竹:'Z',梅:'M',雨:'Y',星:'X',天:'T',日:'R',和:'H',神:'S',行:'X',島:'D',嶼:'Y',研:'Y',萃:'C',複:'F',調:'D',除:'C',味:'W',氛:'F',塔:'T',煉:'L',印:'Y',噴:'P',霧:'W',金:'J',麝:'S',安:'A',寧:'N',平:'P',清:'Q',淨:'J',障:'Z',舒:'S',緩:'H',乳:'R',海:'H',玉:'Y',紫:'Z',晨:'C',夜:'Y',風:'F',雲:'Y',山:'S',水:'S',火:'H',土:'T',石:'S',林:'L',森:'S',草:'C',葉:'Y',果:'G',柚:'Y',檸:'N',檬:'M',橙:'C',陳:'C',皮:'P'};
 const SHEETS={jobs:'接案',sales:'銷售',prod:'商品',trial:'試做',mats:'材料',chan:'通路',ship:'寄售出貨',settle:'寄售結算',stock:'入庫'};
 const NATIVE=['jobs','sales','consign','stock','mats','prod','chan'];
-const GROUPS={
- jobs:[[['jobs','接案'],['jrep','報表']]],
- shop:[[['sales','銷售'],['consign','寄售'],['stock','入庫']],[['prod','商品'],['trial','試做'],['mats','材料'],['chan','通路']],[['srep','報表']]]
-};
-const groupOf=t=>(t==='jobs'||t==='jrep')?'jobs':(t==='set'?'set':'shop');
+const L2={jobs:[['jobs','接案收支'],['jrep','報表']],shop:[['shopwork','製香帳務'],['lixiang','理香室']]};
+const GROUPS_SHOP=[[['sales','銷售'],['consign','寄售'],['stock','入庫']],[['prod','商品'],['trial','試做'],['mats','材料'],['chan','通路']],[['srep','報表']]];
+const SHOPTABS=['sales','consign','stock','prod','trial','mats','chan','srep'];
+const groupOf=t=>(t==='jobs'||t==='jrep')?'jobs':(SHOPTABS.indexOf(t)>=0?'shop':(t==='set'?'set':'shop'));
 const HINT={jobs:'一行一案，欄位用關鍵字帶入，順序不限，例：\n案件 某館長專訪 客戶 OO雜誌 工作日 6/10 稿費 6500 已入帳\n車資 300 車資延遲 車資補報 6/20 車資入帳 6/25\n已存在的案件只寫要更新的部分，例：案件 某館長專訪 已請款',
   sales:'一行一場，例：西門 幽谷馥3 單價350 初光1 單價325 車資40 餐費165\n「西門」是簡稱；可加：收入1650、抽30、日期11/25',
   consign:'出貨：出貨 起璽 伽南香10 11/25 運費120\n結算：結算 起璽 伽南香售出6 單價350 退回1 實收2100 入帳11/30',
   stock:'一行一筆入庫，例：入庫 伽南香 8盒 11/25（批次編號自動產生；盒號依盒數顯示）；期初庫存寫「入庫 伽南香 8盒 期初」',
-  mats:'一行一筆進貨，例：11/19 沉香粉 600克 500元 承樂製香廠 批號1119\n批號留空會自動用日期（如 1119）；同日同材料第二筆自動加 -2',
-  prod:'一行一個商品，例：伽南香 品相線香 系列研萃 定價350 產出8 粉材 沉香粉24 黏粉8 包材 壓克力線香盒1 別名 沉香\n代號留空會自動產生（拼音首字母），狀態留空為試做中；品牌線：品牌線神行島嶼',
+  mats:'一行一筆進貨，例：11/19 沉香粉 600克 500元 承樂製香廠 批號1119\n精油請用 ml：11/20 伽南精油 10ml 500元 某某油行\n批號留空會自動用日期（如 1119）；同日同材料第二筆自動加 -2',
+  prod:'一行一個商品，例：伽南香 品相線香 系列研萃 定價350 產出8 粉材 沉香粉24 黏粉8 精油 伽南精油30滴 別名 沉香\n代號留空會自動產生；狀態留空為試做中；品牌線：品牌線神行島嶼\n滴會自動換算成 ml（設定中的一滴精油 ml 數）',
   chan:'一行一個子通路，例：西門紅樓創意市集 市集 簡稱西門 抽0\n寄賣店：起璽國際 寄賣 簡稱起璽 抽25 事後結算'};
 let cfg=JSON.parse(localStorage.getItem('ledgerCfg')||'{}');
 let D={jobs:[],sales:[],prod:[],trial:[],mats:[],chan:[],ship:[],settle:[],stock:[]},tab=cfg.url?'jobs':'set',pend=[],ed=null,DET={};
@@ -265,7 +264,7 @@ async function loadAll(){
 
 /* ---------- 解析 ---------- */
 const itemsToText=a=>(a||[]).map(i=>i.name+N(i.qty||1)+(N(i.price)?'@'+N(i.price):'')).join(' ');
-const textToItems=t=>String(t??'').split(/\s+/).filter(Boolean).map(x=>{const m=x.match(/^(.+?)(\d+)(?:@(\d+))?$/);return m?{name:m[1],qty:+m[2],price:m[3]?+m[3]:0}:null}).filter(Boolean);
+const textToItems=t=>String(t??'').split(/\s+/).filter(Boolean).map(x=>{const m=x.match(RE_ITEM);return m?{name:m[1],qty:+m[2],unit:UNIT_ALIAS[m[3]]||'',price:m[4]?+m[4]:0}:null}).filter(Boolean);
 const parseCp=t=>String(t??'').split(/\s+/).filter(Boolean).map(x=>{const m=x.match(/^(.+?)(\d+)$/);return m?{channel:m[1],price:+m[2]}:null}).filter(Boolean);
 const dateTok=t=>{const m=String(t||'').match(/^(\d{1,2})[\/月](\d{1,2})日?$/);if(!m)return null;return new Date().getFullYear()+'-'+pad(+m[1])+'-'+pad(+m[2])};
 const money=(t,k)=>{if(!t.startsWith(k)||!/^\d+$/.test(t.slice(k.length)))return null;return +t.slice(k.length)};
@@ -337,7 +336,6 @@ function parseJob(line){
  if(!old){f.status=f.status||'進行中';f.workDate=f.workDate||today();f.draft='正式';f.fareDelayed=f.fareDelayed||'否';f.mealDelayed=f.mealDelayed||'否'}
  return {f,warn,old};
 }
-const UNIT=u=>u==='g'?'克':u;
 function autoBatch(name,date){
  const d=date||today(),base=d.slice(5,7)+d.slice(8,10);
  const used=D.mats.filter(m=>m.name===name).map(m=>String(m.batch||''));
@@ -351,19 +349,21 @@ function parseMat(line){
   const d=dateTok(t);if(d){f.date=d;continue}
   let m;
   if((m=t.match(/^(?:批號|#)(.+)$/))){f.batch=m[1];continue}
-  if((m=t.match(/^(\d+)(克|g|個|包|盒|條|張)$/))){f.qty=+m[1];f.unit=UNIT(m[2]);continue}
+  if((m=t.match(/^(\d+(?:\.\d+)?)(克|g|個|包|盒|條|張|ml|mL|毫升)$/))){f.qty=+m[1];f.unit=UNIT_ALIAS[m[2]]||m[2];continue}
   if((m=t.match(/^(\d+)元$/))){f.price=+m[1];continue}
   rest.push(t);
  }
  if(!rest.length)return null;
  f.name=rest.shift();f.supplier=rest.join(' ');
  if(!f.unit)f.unit='個';
- f.cat=f.unit==='克'?'粉材':'包材';
+ f.cat=f.unit==='克'?'粉材':f.unit==='ml'?'精油':'包材';
  if(!f.batch)f.batch=autoBatch(f.name,f.date);
- if(!f.qty)warn.push('沒有數量（粉材請寫克數，例如 600克）');
+ if(!f.qty)warn.push('沒有數量（粉材請寫克數，精油請寫 ml）');
  if(f.price==null)warn.push('沒有總價（請寫 500元）');
  return {f,warn};
 }
+/* 配方的一個項目：名稱＋數量＋可選單位（滴／ml／克） */
+const RE_QTY=/^(.+?)(\d+(?:\.\d+)?)(滴|ml|mL|ML|毫升|克|g)?$/;
 const PKEY={定價:'price',產出:'yield',別名:'aliases',品相:'cat1',大項目:'cat1',系列:'cat2',品牌線:'line',狀態:'pstatus',代號:'code'};
 function suggestCode(name,taken){
  const ini=[];
@@ -379,25 +379,26 @@ function suggestCode(name,taken){
  if(ini.length>=3&&!taken.includes(b3))return b3;
  let i=2;while(taken.includes(b2+i))i++;return b2+i;
 }
+const sfx=i=>i.name+i.qty+(i.unit==='滴'?'滴':i.unit==='ml'?'ml':'');
 function parseProd(line,c){
  const toks=line.trim().split(/\s+/).filter(Boolean);if(!toks.length)return null;
  const f={name:c.cm[toks[0]]||toks[0]},warn=[],ing=[],pack=[];
- const itm=t=>{const m=t.match(/^(.+?)(\d+)$/);return m?{name:m[1],qty:+m[2]}:null};
+ const itm=t=>{const m=t.match(RE_QTY);return m?{name:m[1],qty:+m[2],unit:UNIT_ALIAS[m[3]]||''}:null};
  let mode=null;
  const setKey=(key,v)=>{f[key]=(key==='price'||key==='yield')?+String(v).replace(/[^\d.]/g,''):(key==='code'?String(v).toUpperCase():v)};
  for(const t of toks.slice(1)){
   if(mode&&Object.values(PKEY).includes(mode)){setKey(mode,t);mode=null;continue}
   if(mode==='ing'||mode==='pack'){const it=itm(t);if(it){(mode==='ing'?ing:pack).push(it);continue}mode=null}
-  if(t==='粉材'){mode='ing';continue}
+  if(t==='粉材'||t==='精油'){mode='ing';continue}
   if(t==='包材'){mode='pack';continue}
-  if(t.startsWith('粉材')){mode='ing';const it=itm(t.slice(2));if(it)ing.push(it);continue}
+  if(t.startsWith('粉材')||t.startsWith('精油')){mode='ing';const it=itm(t.replace(/^(粉材|精油)/,''));if(it)ing.push(it);continue}
   if(t.startsWith('包材')){mode='pack';const it=itm(t.slice(2));if(it)pack.push(it);continue}
   const kk=Object.keys(PKEY).find(k=>t.startsWith(k));
   if(kk){const rest=t.slice(kk.length);if(rest)setKey(PKEY[kk],rest);else mode=PKEY[kk];continue}
   warn.push('看不懂：'+t);
  }
- if(ing.length)f.ing=ing.map(i=>i.name+i.qty).join(' ');
- if(pack.length)f.pack=pack.map(i=>i.name+i.qty).join(' ');
+ if(ing.length)f.ing=ing.map(sfx).join(' ');
+ if(pack.length)f.pack=pack.map(sfx).join(' ');
  const old=D.prod.find(p=>p.name===f.name);
  if(!old){
   if(!f.pstatus)f.pstatus='試做中';
@@ -543,7 +544,7 @@ function drawPv(){
  $('#pv').innerHTML=pend.map(p=>{const f=p.f;let txt;
   if(p.sheet==='接案')txt=[f.case,f.client,f.status,f.fee?nt(f.fee):'',f.workDate?'工作 '+f.workDate:'',f.paidDate?'入帳 '+f.paidDate:'',f.fare?'車資 '+f.fare:'',f.meal?'餐費 '+f.meal:''].concat(jobPreview(f)).filter(Boolean).join(' · ');
   else if(p.sheet==='材料')txt=[f.date,f.name,(f.qty||'?')+(f.unit||''),f.price!=null?nt(f.price):'未填總價','批號 '+f.batch,f.supplier].filter(Boolean).join(' · ');
-  else if(p.sheet==='商品')txt=[f.name,f.code?'代號 '+f.code:'',f.cat1,f.cat2,f.line,f.pstatus,f.price!=null?'定價 '+nt(f.price):'',f.yield?'產出 '+f.yield+' 盒':'',f.ing?'粉材 '+f.ing:'',f.pack?'包材 '+f.pack:''].filter(Boolean).join(' · ');
+  else if(p.sheet==='商品')txt=[f.name,f.code?'代號 '+f.code:'',f.cat1,f.cat2,f.line,f.pstatus,f.price!=null?'定價 '+nt(f.price):'',f.yield?'產出 '+f.yield+' 盒':'',f.ing?'粉材／精油 '+f.ing:'',f.pack?'包材 '+f.pack:''].filter(Boolean).join(' · ');
   else if(p.sheet==='通路')txt=[f.name,f.type,f.alias?'簡稱 '+f.alias:'',f.commission!=null?'抽成 '+f.commission+'%':'',f.settle,f.note].filter(Boolean).join(' · ');
   else if(p.sheet==='入庫')txt=[f.date,f.product,f.batch,N(f.qty)+'盒','盒號 01–'+pad(N(f.qty)),'每盒成本 '+nc(f.unitCost),f.note].filter(Boolean).join(' · ');
   else if(p.sheet==='寄售出貨')txt=[f.date,f.channel,f.product,N(f.qty)+'盒',f.fare?'運費 '+f.fare:'',f.other?'其他 '+f.other:''].filter(Boolean).join(' · ');
@@ -606,16 +607,35 @@ function newBatch(name,date,ignoreId){
 }
 const boxRange=s=>{const q=N(s.qty);return q?pad(1)+'–'+pad(q):''};
 
-/* ---------- 商品成本、別名、現貨 ---------- */
-function matCost(){const m={};D.mats.forEach(x=>{const a=m[x.name]=m[x.name]||{p:0,q:0};a.p+=N(x.price);a.q+=N(x.qty)});
- const r={};Object.keys(m).forEach(k=>{r[k]=m[k].q?m[k].p/m[k].q:0});return r}
+/* ---------- 單位換算與成本 ---------- */
+/* 把配方／試做的數量換算成材料的單位。滴 → ml（一滴的 ml 數來自設定）。
+   滴與 ml 互換無需警告；液體與克之間視為 1:1 近似，會標示 */
+function toMatQty(qty,unit,matUnit){
+ if(!unit)return {q:qty,warn:false};
+ if(unit==='滴'){
+  const ml=qty*dropMl();
+  if(!matUnit||matUnit==='ml'||matUnit==='滴')return {q:ml,warn:false};
+  return {q:ml,warn:true};
+ }
+ if(!matUnit||unit===matUnit)return {q:qty,warn:false};
+ return {q:qty,warn:true};
+}
+function matCost(){
+ const m={};
+ D.mats.forEach(x=>{const a=m[x.name]=m[x.name]||{p:0,q:0,u:x.unit||''};a.p+=N(x.price);a.q+=N(x.qty)});
+ const r={};Object.keys(m).forEach(k=>{r[k]={up:m[k].q?m[k].p/m[k].q:0,u:m[k].u}});return r;
+}
 function prodsDerived(){
  const mc=matCost();
  return D.prod.map(p=>{
-  const ingL=textToItems(p.ing),packL=textToItems(p.pack),cpL=parseCp(p.cprices),y=N(p.yield)||1,miss=[];
-  const cost=(L,per)=>L.reduce((a,i)=>{if(!(i.name in mc)){miss.push(i.name);return a}return a+i.qty*mc[i.name]/per},0);
+  const ingL=textToItems(p.ing),packL=textToItems(p.pack),cpL=parseCp(p.cprices),y=N(p.yield)||1,miss=[],approx=[];
+  const cost=(L,per)=>L.reduce((a,i)=>{
+   const mm=mc[i.name];if(!mm){miss.push(i.name);return a}
+   const cv=toMatQty(i.qty,i.unit,mm.u);if(cv.warn)approx.push(i.name);
+   return a+cv.q*mm.up/per;
+  },0);
   const pw=cost(ingL,y),pk=cost(packL,1);
-  return {p,ingL,packL,cpL,pw,pk,t:pw+pk,miss:[...new Set(miss)],empty:!ingL.length&&!packL.length};
+  return {p,ingL,packL,cpL,pw,pk,t:pw+pk,miss:[...new Set(miss)],approx:[...new Set(approx)],empty:!ingL.length&&!packL.length};
  });
 }
 const priceFor=(d,ch)=>{const r=d.cpL.find(x=>x.channel===ch);return r?r.price:N(d.p.price)};
@@ -637,18 +657,31 @@ function stockOf(c){
  D.sales.filter(s=>real(s)&&chOf(s.channel).type!=='寄賣').forEach(s=>(s.items||[]).forEach(i=>g(canon(c,i.name)).direct+=N(i.qty||1)));
  return Object.values(m).filter(o=>o.made||o.ship).map(o=>Object.assign(o,{hand:o.made-o.ship+o.ret-o.direct,on:o.ship-o.ret-o.sold-o.lost}));
 }
-/* 試做成本：用料格式「材料名:批號:克數」，有批號依該批單價，沒有則用平均價 */
-function parseUsed(s){return String(s||'').split(/\s+/).filter(Boolean).map(x=>{const p=x.split(':');return {name:p[0],batch:p[1]||'',qty:N(p[2])}}).filter(i=>i.name&&i.qty)}
+/* 試做用料格式：材料:批號:數量單位，例：沉香粉:1125:600克 伽南精油:1125:30滴 */
+function parseUsed(s){
+ return String(s||'').split(/\s+/).filter(Boolean).map(x=>{
+  const p=x.split(':');const q=String(p[2]||'').match(/^(\d+(?:\.\d+)?)(滴|ml|mL|ML|毫升|克|g)?$/);
+  return {name:p[0],batch:p[1]||'',qty:q?+q[1]:0,unit:q?(UNIT_ALIAS[q[2]]||''):''};
+ }).filter(i=>i.name&&i.qty);
+}
 function trialCost(t){
- let total=0;const miss=[];
+ let total=0;const miss=[],approx=[];
  parseUsed(t.used).forEach(i=>{
-  let unit=0;
-  if(i.batch){const b=D.mats.find(m=>m.name===i.name&&String(m.batch||'')===i.batch);if(b&&N(b.qty))unit=N(b.price)/N(b.qty);else miss.push(i.name+':'+i.batch)}
-  else{const q=D.mats.filter(m=>m.name===i.name);const Q=sum(q,m=>N(m.qty));if(Q)unit=sum(q,m=>N(m.price))/Q;else miss.push(i.name)}
-  total+=unit*i.qty;
+  let up=0,mu='';
+  if(i.batch){
+   const b=D.mats.find(m=>m.name===i.name&&String(m.batch||'')===i.batch);
+   if(b&&N(b.qty)){up=N(b.price)/N(b.qty);mu=b.unit||''}
+   else{miss.push(i.name+':'+i.batch);return}
+  }else{
+   const q=D.mats.filter(m=>m.name===i.name);const Q=sum(q,m=>N(m.qty));
+   if(Q){up=sum(q,m=>N(m.price))/Q;mu=(q[0]&&q[0].unit)||''}
+   else{miss.push(i.name);return}
+  }
+  const cv=toMatQty(i.qty,i.unit,mu);if(cv.warn)approx.push(i.name);
+  total+=cv.q*up;
  });
  const y=N(t.yield);
- return {total,perBox:y?total/y:0,miss};
+ return {total,perBox:y?total/y:0,miss,approx:[...new Set(approx)]};
 }
 
 /* ---------- 統計公式 ---------- */
@@ -747,16 +780,22 @@ function monthOptions(){
 function render(){
  ERR='';
  const g=groupOf(tab);
- document.querySelectorAll('#gtabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+ /* 第一層：身分 */
+ $('#ident').hidden=tab==='set';
+ document.querySelectorAll('#ident button').forEach(b=>b.classList.toggle('on',b.dataset.id===g));
+ /* 第二層：依身分顯示工具 */
+ const show2=tab!=='set';
+ $('#layer2').hidden=!show2;
+ if(show2)$('#layer2').innerHTML=L2[g].map(([k,l])=>'<button data-t="'+k+'" class="'+((k===tab||(k==='shopwork'&&g==='shop'))?'on':'')+'">'+l+'</button>').join('');
+ /* 第三層：製香帳務的子分頁 */
+ const show3=g==='shop'&&tab!=='set';
+ $('#layer3').hidden=!show3;
+ if(show3)$('#layer3').innerHTML=GROUPS_SHOP.map((items,gi)=>(gi?'<span class="sep"></span>':'')+items.map(([t,l])=>'<button data-t="'+t+'" class="'+(t===tab?'on':'')+'">'+l+'</button>').join('')).join('');
+ document.querySelectorAll('#gear').forEach(x=>x.classList.toggle('on',tab==='set'));
  $('#gear').classList.toggle('on',tab==='set');
- const secs=GROUPS[g]||[];
- $('#subwrap').hidden=!secs.length;
- $('#subwrap').innerHTML=secs.map((items,gi)=>(gi?'<span class="sep"></span>':'')+items.map(([t,l])=>'<button data-t="'+t+'" class="'+(t===tab?'on':'')+'">'+l+'</button>').join('')).join('');
  $('#setp').hidden=tab!=='set';$('#mainp').hidden=tab==='set';
- $('#ctitle').hidden=tab==='set';
- $('#ctitle').textContent=g==='jobs'?'廢柴男子接案工作室':g==='shop'?'芳巽堂 · 製香':'';
  const bn=$('#banner'),src=g==='jobs'?'jobs.gif':(g==='shop'?'sales.gif':'');
- if(!src)bn.hidden=true;else{bn.hidden=false;if(bn.getAttribute('src')!==src)bn.setAttribute('src',src)}
+ if(!src||tab==='set')bn.hidden=true;else{bn.hidden=false;if(bn.getAttribute('src')!==src)bn.setAttribute('src',src)}
  if(tab==='set'){if(ERR)$('#msg').textContent='畫面錯誤：'+ERR;return}
  const isRep=tab==='jrep'||tab==='srep',isCon=tab==='consign';
  $('#entry').hidden=!NATIVE.includes(tab);$('#rankc').hidden=tab!=='prod';$('#repc').hidden=!isRep;
@@ -976,7 +1015,7 @@ function renderProd(c){
       return '<div class="row" data-k="prod" data-i="'+D.prod.indexOf(p)+'"><b>'+esc(p.name)+'</b>'+(p.code?'<span class="tag">'+esc(p.code)+'</span>':'')+pstatTag(p.pstatus)+(p.line?'<span class="tag">'+esc(p.line)+'</span>':'')+'<div class="ln2">'+(d.t?'每盒成本 '+nc(d.t)+' · 定價 '+nt(pr)+' · 毛利 '+g:'尚未設定配方')+'</div></div>'}).join('')).join('')+'</details>';
  }).join('')||'<div class="mu">尚無商品</div>');
  const cd=ds.filter(d=>d.t);
- $('#c2t').textContent='每盒成本（粉材＋包材）';
+ $('#c2t').textContent='每盒成本（粉材＋精油＋包材）';
  $('#c2').innerHTML=bars(cd.map(d=>({l:d.p.name,v:d.t,t:nc(d.t)})));
  $('#c2c').hidden=false;
  $('#c3t').textContent='毛利率（一般定價）';
@@ -996,8 +1035,9 @@ function openProdDetail(i){
  $('#dbx').innerHTML='<h2 style="color:var(--pale);font-size:17px;letter-spacing:.1em">'+esc(p.name)+'</h2>'+
   '<div class="mu" style="margin-top:4px">'+(p.code?'代號 '+esc(p.code)+'　':'')+pstatTag(p.pstatus)+' '+esc([p.cat1,p.cat2,p.line].filter(Boolean).join(' · '))+'</div>'+
   '<div class="ln2" style="margin-top:10px">一般定價 '+nt(p.price)+'　・　整批產出 '+esc(p.yield||'—')+' 盒</div>'+
-  '<div class="ln2">粉材 '+nc(d.pw)+' ＋ 包材 '+nc(d.pk)+' ＝ 每盒成本 '+nc(d.t)+'</div>'+
+  '<div class="ln2">粉材／精油 '+nc(d.pw)+' ＋ 包材 '+nc(d.pk)+' ＝ 每盒成本 '+nc(d.t)+'</div>'+
   (d.miss.length?'<div class="warn">沒有進貨價的材料：'+esc(d.miss.join('、'))+'</div>':'')+
+  (d.approx.length?'<div class="ln2">近似換算（液體與克視為 1:1）：'+esc(d.approx.join('、'))+'</div>':'')+
   (d.empty?'<div class="warn">尚未填配方，成本是 0</div>':'')+
   '<div class="lb">各通路</div>'+(lines||'<div class="mu">尚無配方</div>')+
   (p.aliases?'<div class="ln2" style="margin-top:8px">別名：'+esc(p.aliases)+'</div>':'')+
@@ -1011,13 +1051,13 @@ function renderTrial(){
  setStats([['試做筆數',rows.length],['試做中產品',prods],['最近每盒成本',last?nc(trialCost(last).perBox):'—']]);
  $('#lt').textContent='試做紀錄（每次試做一筆，點開可修改）';
  setList(rows.map(t=>{const k=trialCost(t);
-  return '<div class="row" data-k="trial" data-i="'+D.trial.indexOf(t)+'"><b>'+esc(t.tid||'（未編號）')+'</b>'+(t.code?'<span class="tag">'+esc(t.code)+'</span>':'')+'<span class="tag">'+esc(t.result||'待試')+'</span><div class="ln2">'+esc(t.name||'')+' · '+esc(t.date||'')+' · 產出 '+esc(t.yield||'—')+' 盒</div><div class="ln2">用料成本 '+nt(k.total)+(N(t.yield)?' · 每盒約 '+nc(k.perBox):'')+(k.miss.length?' · <span class="warn">找不到：'+esc(k.miss.join('、'))+'</span>':'')+'</div></div>';
+  return '<div class="row" data-k="trial" data-i="'+D.trial.indexOf(t)+'"><b>'+esc(t.tid||'（未編號）')+'</b>'+(t.code?'<span class="tag">'+esc(t.code)+'</span>':'')+'<span class="tag">'+esc(t.result||'待試')+'</span><div class="ln2">'+esc(t.name||'')+' · '+esc(t.date||'')+' · 產出 '+esc(t.yield||'—')+' 盒</div><div class="ln2">用料成本 '+nt(k.total)+(N(t.yield)?' · 每盒約 '+nc(k.perBox):'')+(k.miss.length?' · <span class="warn">找不到：'+esc(k.miss.join('、'))+'</span>':'')+(k.approx.length?' · 近似：'+esc(k.approx.join('、')):'')+'</div></div>';
  }).join('')||'<div class="mu">尚無試做紀錄，按「用表單新增」建立。</div>');
 }
 function renderMats(){
  const rows=D.mats.slice().sort(byKey('date'));
  setStats([['進貨筆數',rows.length],['累計進貨金額',nt(sum(rows,m=>N(m.price)))]]);
- $('#lt').textContent='材料進貨（每筆一個批號）';
+ $('#lt').textContent='材料進貨（每筆一個批號；液體請用 ml）';
  const g=agg(rows,m=>m.supplier||'未填',m=>N(m.price));
  $('#c2t').textContent='各供應商進貨金額';
  $('#c2').innerHTML=bars(Object.entries(g).sort((a,b)=>b[1]-a[1]).map(([k,v])=>({l:k,v,t:nt(v)})));
@@ -1150,9 +1190,9 @@ const FORMS={
  ship:{sheet:'寄售出貨',label:'寄售出貨',f:[['date','出貨日','date'],['channel','寄賣店','sel',()=>chNames('寄賣')],['product','商品'],['qty','數量（盒）','num'],['fare','運費','num'],['other','其他費用','num'],['note','備註']],def:()=>({date:today()})},
  settle:{sheet:'寄售結算',label:'寄售結算（修改會同步更新對應銷售）',f:[['date','結算日','date'],['channel','寄賣店','sel',()=>chNames('寄賣')],['product','商品'],['sold','售出數量','num'],['price','售價（每盒）','num'],['commission','抽成%','num'],['received','實收金額（留空則自動算）','num'],['paidDate','入帳日（沒有入帳就留空）','date'],['returned','退回數量','num'],['lost','耗損數量','num'],['note','備註']],def:()=>({date:today()})},
  stock:{sheet:'入庫',label:'入庫紀錄',f:[['product','商品'],['date','入庫日','date'],['batch','批次編號（留空自動產生）'],['qty','盒數','num'],['unitCost','每盒成本（留空用目前成本）','num'],['note','備註（期初庫存請寫「期初庫存」）']],def:()=>({date:today()})},
- prod:{sheet:'商品',label:'商品配方與定價',f:[['name','商品名稱'],['code','代號（留空自動產生）'],['aliases','別名／舊稱（用、分隔）'],['cat1','品相','sel',()=>uniq([...CAT1,...D.prod.map(p=>p.cat1)])],['cat2','系列（例：研萃）'],['line','品牌線（留空＝芳巽堂本線）','sel',()=>uniq(['',...LINES,...D.prod.map(p=>p.line)])],['pstatus','商品狀態','sel',PSTAT],['price','一般定價（每盒）','num'],['yield','整批實際產出盒數','num'],['ing','整批粉材（例：沉香粉24 黏粉8）'],['pack','每盒包材（例：壓克力線香盒1）'],['cprices','各通路售價（例：寄賣店350）']],def:()=>({pstatus:'試做中'})},
- trial:{sheet:'試做',label:'試做紀錄',f:[['tid','試做編號（留空自動產生）'],['date','試做日期','date'],['code','產品代號'],['name','產品名稱（留空自動帶入）'],['used','用料（材料:批號:克數，空白分隔，例：沉香粉:1125:600 黏粉:1125:80）'],['yield','產出盒數','num'],['result','結論','sel',['待試','定案','放棄']],['note','備註（流程改了什麼、為什麼）']],def:()=>({date:today(),result:'待試'})},
- mats:{sheet:'材料',label:'材料進貨',f:[['name','材料名稱'],['cat','類別','sel',['粉材','包材','其他']],['date','進貨日','date'],['batch','批號（留空自動用日期）'],['qty','數量（粉材填克數，包材填個數）','num'],['unit','單位（克、個…）'],['price','總價','num'],['supplier','來源'],['note','備註']],def:()=>({date:today(),cat:'粉材'})},
+ prod:{sheet:'商品',label:'商品配方與定價',f:[['name','商品名稱'],['code','代號（留空自動產生）'],['aliases','別名／舊稱（用、分隔）'],['cat1','品相','sel',()=>uniq([...CAT1,...D.prod.map(p=>p.cat1)])],['cat2','系列（例：研萃）'],['line','品牌線（留空＝芳巽堂本線）','sel',()=>uniq(['',...LINES,...D.prod.map(p=>p.line)])],['pstatus','商品狀態','sel',PSTAT],['price','一般定價（每盒）','num'],['yield','整批實際產出盒數','num'],['ing','整批粉材／精油（例：沉香粉24 黏粉8 伽南精油30滴）'],['pack','每盒包材（例：壓克力線香盒1）'],['cprices','各通路售價（例：寄賣店350）']],def:()=>({pstatus:'試做中'})},
+ trial:{sheet:'試做',label:'試做紀錄',f:[['tid','試做編號（留空自動產生）'],['date','試做日期','date'],['code','產品代號'],['name','產品名稱（留空自動帶入）'],['used','用料（材料:批號:數量，例：沉香粉:1125:600克 伽南精油:1125:30滴）'],['yield','產出盒數','num'],['result','結論','sel',['待試','定案','放棄']],['note','備註（流程改了什麼、為什麼）']],def:()=>({date:today(),result:'待試'})},
+ mats:{sheet:'材料',label:'材料進貨',f:[['name','材料名稱'],['cat','類別','sel',MATCAT],['date','進貨日','date'],['batch','批號（留空自動用日期）'],['qty','數量（精油請用 ml，粉材用克）','num'],['unit','單位（克、ml、個…）'],['price','總價','num'],['supplier','來源'],['note','備註']],def:()=>({date:today(),cat:'粉材',unit:'克'})},
  chan:{sheet:'通路',label:'子通路',f:[['name','通路全名'],['type','母分類','sel',CTYPES],['alias','簡稱（語音用，例：西門）'],['commission','抽成%（寄賣填 25、30…）','num'],['settle','收款方式','sel',['當場收款','事後結算']],['note','備註']],def:()=>({type:'市集',commission:0,settle:'當場收款',alias:''})}
 };
 function openForm(k,i){
@@ -1232,9 +1272,19 @@ async function delForm(){
 }
 
 /* ---------- 事件 ---------- */
-$('#gtabs').onclick=e=>{const g=e.target.dataset.g;if(!g)return;if(groupOf(tab)===g)return;setTab(g==='jobs'?'jobs':'sales')};
+$('#ident').onclick=e=>{
+ const id=e.target.dataset.id;if(!id)return;
+ if(groupOf(tab)===id)return;
+ setTab(id==='jobs'?'jobs':'sales');
+};
+$('#layer2').onclick=e=>{
+ const t=e.target.dataset.t;if(!t)return;
+ if(t==='lixiang'){location.href='lixiang/';return}
+ if(t==='shopwork'){if(SHOPTABS.indexOf(tab)<0)setTab('sales');return}
+ setTab(t);
+};
+$('#layer3').onclick=e=>{const t=e.target.dataset.t;if(t)setTab(t)};
 $('#gear').onclick=()=>{if(tab==='set')setTab(cfg.url?'jobs':'set');else setTab('set')};
-$('#subwrap').onclick=e=>{const t=e.target.dataset.t;if(t)setTab(t)};
 $('#add').onclick=()=>{if(NATIVE.includes(tab))$('#inp').focus();else if(FORMS[tab])openForm(tab,null)};
 $('#fship').onclick=()=>openForm('ship',null);
 $('#fsettle').onclick=()=>openForm('settle',null);
@@ -1302,7 +1352,13 @@ $('#banner').onerror=()=>{$('#banner').hidden=true};
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>exportCSV(b.dataset.x));
 $('#refresh').onclick=loadAll;
 $('#url').value=cfg.url||'';$('#key').value=cfg.key||'';
-$('#save').onclick=()=>{cfg={url:$('#url').value.trim(),key:$('#key').value.trim()};localStorage.setItem('ledgerCfg',JSON.stringify(cfg));$('#smsg').textContent='已儲存（只存在這台裝置）'};
+$('#dropml').value=String(dropMl());
+$('#save').onclick=()=>{
+ cfg={url:$('#url').value.trim(),key:$('#key').value.trim()};
+ localStorage.setItem('ledgerCfg',JSON.stringify(cfg));
+ const dv=parseFloat($('#dropml').value);if(dv>0)localStorage.setItem('dropMl',String(dv));
+ $('#smsg').textContent='已儲存（只存在這台裝置）';
+};
 $('#ping').onclick=async()=>{try{need();const u=new URL(cfg.url);u.searchParams.set('key',cfg.key);u.searchParams.set('sheet','接案');const j=await (await fetch(u)).json();if(!j.ok)throw new Error(errMsg(j.error));$('#smsg').textContent='連線成功，接案目前 '+j.rows.length+' 筆'}catch(e){$('#smsg').textContent='連線失敗：'+e.message}};
 (()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){$('#mic').hidden=true;return}
