@@ -487,10 +487,18 @@ function parseStock(line,c){
  f.batch=opening?codeOf(pn)+'期初':newBatch(pn,f.date);
  return {f,warn};
 }
+/* 單號：日期（MMDD）-場次簡稱-當日第幾筆，例如 1211-西門-02 */
+function orderNoOf(date,channel,n){
+ const d=date||today();
+ const ci=chOf(channel);
+ const code=ci.alias||String(channel||'').slice(0,2)||'XX';
+ return d.slice(5,7)+d.slice(8,10)+'-'+code+'-'+pad(n);
+}
 function build(){
  const lines=$('#inp').value.split('\n').map(s=>s.trim()).filter(Boolean);
  const lastS=D.sales.filter(real).sort(byKey('date'))[0];
  const c=ctx();
+ const made=[];
  pend=lines.flatMap(l=>{
   if(tab==='jobs'){
    const p=parseJob(l);if(!p)return [];
@@ -507,6 +515,7 @@ function build(){
    if(!p.kind||!rows.length)return [{sheet:'錯誤',op:'none',f:{},warn:p.warn.length?p.warn:['無法辨識這一行']}];
    return rows.map((r,i)=>({sheet:p.kind==='ship'?'寄售出貨':'寄售結算',op:'add',f:r,warn:i===0?p.warn:[]}));
   }
+  /* 銷售 */
   const p=parseSales(l);if(!p)return [];
   const f=p.f,warn=p.warn;
   if(!f.channel){
@@ -516,10 +525,15 @@ function build(){
   const ci=chOf(f.channel);
   if(f.commission===undefined)f.commission=N(ci.commission);
   if(!f.settle)f.settle=ci.settle||'當場收款';
-  if(lastS&&lastS.channel===f.channel){['stall','fare'].forEach(k=>{
-   if(f[k]===undefined&&lastS[k]!==undefined&&lastS[k]!==''){f[k]=lastS[k];warn.push('沿用上一場：'+k+' '+lastS[k])}})}
   f.date=f.date||today();f.draft='正式';
   if(f.settle==='當場收款')f.paidDate=f.date;
+  /* 同日同場次：只有當日第一筆沿用攤位費與車資，之後的單不再計入 */
+  const sameDay=D.sales.filter(s=>real(s)&&s.date===f.date&&s.channel===f.channel).concat(made.filter(s=>s.date===f.date&&s.channel===f.channel));
+  if(sameDay.length===0&&lastS&&lastS.channel===f.channel){
+   ['stall','fare'].forEach(k=>{
+    if(f[k]===undefined&&lastS[k]!==undefined&&lastS[k]!==''){f[k]=lastS[k];warn.push('沿用上一場：'+k+' '+lastS[k])}
+   });
+  }
   f.items.forEach(i=>{
    const cn=canon(c,i.name);
    if(!c.dd[cn])warn.push('找不到商品「'+i.name+'」，請確認名稱或到商品頁加別名');
@@ -528,7 +542,13 @@ function build(){
    else if(!i.price)warn.push(cn+' 未填單價');
   });
   if(!f.items.length&&!f.manualIncome)warn.push('沒有品項也沒有總收入');
-  if(D.sales.some(s=>real(s)&&s.market===f.market&&s.date===f.date))warn.push('同一天同場次已有紀錄，請確認不是重複');
+  const n=sameDay.length;
+  f.orderNo=orderNoOf(f.date,f.channel,n+1);
+  /* 重複判斷：品項與金額都相同才提示疑似重複；否則說明這是當日第幾筆 */
+  const dup=sameDay.some(s=>itemsToText(s.items)===itemsToText(f.items)&&N(s.manualIncome)===N(f.manualIncome));
+  if(dup)warn.push('疑似重複：同日同場次已有品項與金額相同的一單，請確認');
+  else if(n>0)warn.push('這是當日第 '+(n+1)+' 筆（單號 '+f.orderNo+'），攤位費與車資不重複計入');
+  made.push(f);
   return [{sheet:'銷售',op:'add',f,warn}];
  });
  drawPv();
@@ -934,8 +954,7 @@ function renderSales(c){
  DET={inc:{t:'收入明細',sum:nt(I),items:r0.map(r=>si(r,inc(r)))},net:{t:'淨利明細',sum:nt(NT),items:r0.map(r=>si(r,net(r)))},cost:{t:'商品成本明細',sum:nt(CG),items:r0.filter(r=>cogs(r,c)>0).map(r=>si(r,cogs(r)))},after:{t:'扣成本後明細',sum:nt(NT-CG),items:r0.map(r=>si(r,net(r)-cogs(r)))},pend:{t:'待結算明細',sum:nt(PD),items:pendR.map(r=>si(r,inc(r)-comm(r)))},cnt:{t:'場次明細',sum:r0.length+' 場',items:r0.map(r=>si(r,inc(r)))}};
  setStats([['收入',nt(I),'inc'],['淨利',nt(NT),'net'],['商品成本',nt(CG),'cost'],['扣成本後',nt(NT-CG),'after'],['待結算',nt(PD),'pend'],['場次',r0.length,'cnt']]);
  $('#lt').textContent='銷售紀錄';
- setList(rows.map(r=>{const g=cogs(r,c);return '<div class="row'+(real(r)?'':' dr')+'" data-k="sales" data-i="'+D.sales.indexOf(r)+'"><b>'+esc(r.market)+'</b>'+(real(r)?'':'<span class="tag st-draft">草稿</span>')+'<span class="tag">'+esc(r.channel||'')+'</span><div class="ln2">'+esc(r.date||'')+' · 收入 '+nt(inc(r))+' · 淨利 '+nt(net(r))+(g?' · 成本 '+nt(g):'')+((r.items||[]).length?' · '+r.items.map(i=>esc(canon(c,i.name))+'×'+i.qty).join('、'):'')+'</div></div>'}).join(''));
-}
+setList(rows.map(r=>{const g=cogs(r,c);return '<div class="row'+(real(r)?'':' dr')+'" data-k="sales" data-i="'+D.sales.indexOf(r)+'"><b>'+esc(r.market)+'</b>'+(r.orderNo?'<span class="tag">'+esc(r.orderNo)+'</span>':'')+(real(r)?'':'<span class="tag st-draft">草稿</span>')+'<span class="tag">'+esc(r.channel||'')+'</span><div class="ln2">'+esc(r.date||'')+' · 收入 '+nt(inc(r))+' · 淨利 '+nt(net(r))+(g?' · 成本 '+nt(g):'')+((r.items||[]).length?' · '+r.items.map(i=>esc(canon(c,i.name))+'×'+i.qty).join('、'):'')+'</div></div>'}).join(''));
 function renderConsign(c){
  c=c||ctx();
  const st=consignStock(c),months=consignMonths(c);
