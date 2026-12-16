@@ -219,6 +219,7 @@ const SHEETS={jobs:'接案',sales:'銷售',prod:'商品',trial:'試做',mats:'�
 const NATIVE=['jobs','sales','consign','stock','mats','prod','chan','gifts'];
 const L2={jobs:[['jobs','接案收支'],['jrep','報表']],shop:[['shopwork','製香帳務'],['lixiang','理香室']]};
 const SHOPTABS=['sales','consign','stock','gifts','prod','trial','mats','chan','srep'];
+const GROUPS_SHOP=[[['sales','銷售'],['consign','寄售'],['stock','入庫'],['gifts','贈送']],[['prod','商品'],['trial','試做'],['mats','材料'],['chan','通路']],[['srep','報表']]];
 const groupOf=t=>(t==='jobs'||t==='jrep')?'jobs':(SHOPTABS.indexOf(t)>=0?'shop':(t==='set'?'set':'shop'));
 const HINT={jobs:'一行一案，欄位用關鍵字帶入，順序不限，例：\n案件 某館長專訪 客戶 OO雜誌 工作日 6/10 稿費 6500 已入帳\n車資 300 車資延遲 車資補報 6/20 車資入帳 6/25\n已存在的案件只寫要更新的部分，例：案件 某館長專訪 已請款',
   sales:'一行一場。第一個字是通路簡稱（例：西門），其餘可以任意順序：\n・商品名＋數量，例：幽谷馥3（名稱和數字之間不要空格）\n・單價，寫在商品後面，例：單價350\n・攤位700、車資40、餐費165（關鍵字和數字之間不要空格）\n・抽30（抽成%）、收入1050（沒有品項時才用）\n・日期只寫 11/25，不要寫「日期」兩個字\n範例：西門 幽谷馥3 單價350 初光1 單價325 攤位700 車資40 11/25\n範例：西門 香柏1 收入1050 11/25\n同一天同場次的第二單起，不必再寫攤位與車資',
