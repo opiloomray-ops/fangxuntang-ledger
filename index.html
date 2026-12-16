@@ -340,28 +340,33 @@ function parseJob(line){
  if(!old){f.status=f.status||'進行中';f.workDate=f.workDate||today();f.draft='正式';f.fareDelayed=f.fareDelayed||'否';f.mealDelayed=f.mealDelayed||'否'}
  return {f,warn,old};
 }
-/* 材料代號：取材料名稱中有拼音的字的首字母，例：沉香粉 → CX */
+/* 材料代號：取前四字的拼音首字母；遇到未收錄的字回傳空字串，需手動加代號 */
 function matCode(name){
  const ini=[];
  for(const ch of [...String(name).replace(/\s/g,'')]){
+  if(ini.length>=4)break;
   if(PY[ch])ini.push(PY[ch]);
   else if(/[A-Za-z0-9]/.test(ch))ini.push(ch.toUpperCase());
+  else return '';
  }
- return ini.slice(0,2).join('')||String(name).slice(0,2);
+ return ini.join('');
 }
-/* 材料批號：材料代號＋進貨日（MMDD），同日第二筆起加 -2、-3…，全部材料共同檢查避免重複 */
-function autoBatch(name,date){
- const d=date||today(),base=matCode(name)+d.slice(5,7)+d.slice(8,10);
- const used=D.mats.map(m=>String(m.batch||''));
+/* 材料批號：代號＋進貨日；同一材料同日第二筆起加 -2 */
+function autoBatch(name,date,code){
+ const mc=code||matCode(name);
+ if(!mc)return '';
+ const d=date||today(),base=mc+d.slice(5,7)+d.slice(8,10);
+ const used=D.mats.filter(m=>m.name===name).map(m=>String(m.batch||''));
  if(!used.includes(base))return base;
  let i=2;while(used.includes(base+'-'+i))i++;return base+'-'+i;
 }
 function parseMat(line){
  const toks=line.trim().split(/\s+/).filter(Boolean);if(!toks.length)return null;
- const f={date:today()},warn=[],rest=[];
+ const f={date:today()},warn=[],rest=[];let mcode='';
  for(const t of toks){
   const d=dateTok(t);if(d){f.date=d;continue}
   let m;
+  if((m=t.match(/^代號(.+)$/))){mcode=m[1].toUpperCase();continue}
   if((m=t.match(/^(?:批號|#)(.+)$/))){f.batch=m[1];continue}
   if((m=t.match(/^(\d+(?:\.\d+)?)(克|g|個|包|盒|條|張|ml|mL|毫升)$/))){f.qty=+m[1];f.unit=UNIT_ALIAS[m[2]]||m[2];continue}
   if((m=t.match(/^(\d+)元$/))){f.price=+m[1];continue}
@@ -371,7 +376,10 @@ function parseMat(line){
  f.name=rest.shift();f.supplier=rest.join(' ');
  if(!f.unit)f.unit='個';
  f.cat=f.unit==='克'?'粉材':f.unit==='ml'?'精油':'包材';
- if(!f.batch)f.batch=autoBatch(f.name,f.date);
+ if(!f.batch){
+  f.batch=autoBatch(f.name,f.date,mcode);
+  if(!f.batch)warn.push('材料名稱有字未收錄在拼音表，請加上代號（例：馬辰香黏粉 代號MCXN）');
+ }
  if(!f.qty)warn.push('沒有數量（粉材請寫克數，精油請寫 ml）');
  if(f.price==null)warn.push('沒有總價（請寫 500元）');
  return {f,warn};
