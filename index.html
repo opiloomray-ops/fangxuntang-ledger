@@ -117,6 +117,9 @@ details.pg[open]>summary::after{content:"－"}
 .area{width:100%;min-height:120px;background:#0d2219;color:var(--tx);border:1px solid var(--ln);padding:8px;font:12px monospace}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f3ecd8;color:#1f2b25;padding:10px 18px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%}
 .toast.show{opacity:1}
+.subrow{margin-left:26px;border-left:1px dashed var(--mu)}
+.subrow .row{border-left:0}
+details.sg>summary{display:block;padding:10px 0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><main>
@@ -213,16 +216,16 @@ const dropMl=()=>{const v=parseFloat(localStorage.getItem('dropMl'));return v>0?
 /* 拼音首字母（常用字）；未收錄的字會提示手動輸入代號 */
 const PY={沉:'C',香:'X',伽:'J',南:'N',旃:'Z',檀:'T',初:'C',光:'G',幽:'Y',谷:'G',馥:'F',月:'Y',相:'X',柏:'B',聖:'S',木:'M',雪:'X',松:'S',龍:'L',腦:'N',薄:'B',荷:'H',艾:'A',桂:'G',花:'H',茶:'C',玫:'M',瑰:'G',蘭:'L',竹:'Z',梅:'M',雨:'Y',星:'X',天:'T',日:'R',和:'H',神:'S',行:'X',島:'D',嶼:'Y',研:'Y',萃:'C',複:'F',調:'D',除:'C',味:'W',氛:'F',塔:'T',煉:'L',印:'Y',噴:'P',霧:'W',金:'J',麝:'S',安:'A',寧:'N',平:'P',清:'Q',淨:'J',障:'Z',舒:'S',緩:'H',乳:'R',海:'H',玉:'Y',紫:'Z',晨:'C',夜:'Y',風:'F',雲:'Y',山:'S',水:'S',火:'H',土:'T',石:'S',林:'L',森:'S',草:'C',葉:'Y',果:'G',柚:'Y',檸:'N',檬:'M',橙:'C',陳:'C',皮:'P'};
 const SHEETS={jobs:'接案',sales:'銷售',prod:'商品',trial:'試做',mats:'材料',chan:'通路',ship:'寄售出貨',settle:'寄售結算',stock:'入庫',gifts:'贈送'};
-const NATIVE=['jobs','sales','consign','stock','mats','prod','chan'];
+const NATIVE=['jobs','sales','consign','stock','mats','prod','chan','gifts'];
 const L2={jobs:[['jobs','接案收支'],['jrep','報表']],shop:[['shopwork','製香帳務'],['lixiang','理香室']]};
-const GROUPS_SHOP=[[['sales','銷售'],['consign','寄售'],['stock','入庫']],[['prod','商品'],['trial','試做'],['mats','材料'],['chan','通路']],[['srep','報表']]];
-const SHOPTABS=['sales','consign','stock','prod','trial','mats','chan','srep'];
+const SHOPTABS=['sales','consign','stock','gifts','prod','trial','mats','chan','srep'];
 const groupOf=t=>(t==='jobs'||t==='jrep')?'jobs':(SHOPTABS.indexOf(t)>=0?'shop':(t==='set'?'set':'shop'));
 const HINT={jobs:'一行一案，欄位用關鍵字帶入，順序不限，例：\n案件 某館長專訪 客戶 OO雜誌 工作日 6/10 稿費 6500 已入帳\n車資 300 車資延遲 車資補報 6/20 車資入帳 6/25\n已存在的案件只寫要更新的部分，例：案件 某館長專訪 已請款',
-  sales:'一行一場，例：西門 幽谷馥3 單價350 初光1 單價325 車資40 餐費165\n「西門」是簡稱；可加：收入1650、抽30、日期11/25',
+  sales:'一行一場。第一個字是通路簡稱（例：西門），其餘可以任意順序：\n・商品名＋數量，例：幽谷馥3（名稱和數字之間不要空格）\n・單價，寫在商品後面，例：單價350\n・攤位700、車資40、餐費165（關鍵字和數字之間不要空格）\n・抽30（抽成%）、收入1050（沒有品項時才用）\n・日期只寫 11/25，不要寫「日期」兩個字\n範例：西門 幽谷馥3 單價350 初光1 單價325 攤位700 車資40 11/25\n範例：西門 香柏1 收入1050 11/25\n同一天同場次的第二單起，不必再寫攤位與車資',
   consign:'出貨：出貨 起璽 伽南香10 11/25 運費120\n結算：結算 起璽 伽南香售出6 單價350 退回1 實收2100 入帳11/30',
-  stock:'一行一筆入庫，例：入庫 伽南香 8盒 11/25（批次編號自動產生；盒號依盒數顯示）；期初庫存寫「入庫 伽南香 8盒 期初」\n送人：贈送 伽南香2 11/25 送朋友',
-  mats:'一行一筆進貨，例：11/19 沉香粉 600克 500元 承樂製香廠 批號1119\n精油請用 ml：11/20 伽南精油 10ml 500元 某某油行\n批號留空會自動用日期（如 1119）；同日同材料第二筆自動加 -2',
+  stock:'一行一筆入庫，例：入庫 伽南香 8盒 11/25（批次編號自動產生；盒號依盒數顯示）\n期初庫存寫「入庫 伽南香 8盒 期初」',
+  gifts:'一行一筆贈送（送出時再記，不必在入庫時知道）：\n贈送 伽南香2 11/25 小美 備註 生日禮物\n日期可省略（預設今天）；送給誰、備註可不填',
+  mats:'一行一筆進貨，例：11/19 沉香粉 600克 500元 承樂製香廠\n精油請用 ml：11/20 伽南精油 10ml 500元 某某油行\n批號留空會自動產生：材料代號＋日期，例：沉香粉 → CX1119，同日同材料第二筆 CX1119-2',
   prod:'一行一個商品，例：伽南香 品相線香 系列研萃 定價350 產出8 粉材 沉香粉24 黏粉8 精油 伽南精油30滴 別名 沉香\n代號留空會自動產生；狀態留空為試做中；品牌線：品牌線神行島嶼\n滴會自動換算成 ml（設定中的一滴精油 ml 數）',
   chan:'一行一個子通路，例：西門紅樓創意市集 市集 簡稱西門 抽0\n寄賣店：起璽國際 寄賣 簡稱起璽 抽25 事後結算'};
 let cfg=JSON.parse(localStorage.getItem('ledgerCfg')||'{}');
@@ -336,9 +339,19 @@ function parseJob(line){
  if(!old){f.status=f.status||'進行中';f.workDate=f.workDate||today();f.draft='正式';f.fareDelayed=f.fareDelayed||'否';f.mealDelayed=f.mealDelayed||'否'}
  return {f,warn,old};
 }
+/* 材料代號：取材料名稱中有拼音的字的首字母，例：沉香粉 → CX */
+function matCode(name){
+ const ini=[];
+ for(const ch of [...String(name).replace(/\s/g,'')]){
+  if(PY[ch])ini.push(PY[ch]);
+  else if(/[A-Za-z0-9]/.test(ch))ini.push(ch.toUpperCase());
+ }
+ return ini.slice(0,2).join('')||String(name).slice(0,2);
+}
+/* 材料批號：材料代號＋進貨日（MMDD），同日第二筆起加 -2、-3…，全部材料共同檢查避免重複 */
 function autoBatch(name,date){
- const d=date||today(),base=d.slice(5,7)+d.slice(8,10);
- const used=D.mats.filter(m=>m.name===name).map(m=>String(m.batch||''));
+ const d=date||today(),base=matCode(name)+d.slice(5,7)+d.slice(8,10);
+ const used=D.mats.map(m=>String(m.batch||''));
  if(!used.includes(base))return base;
  let i=2;while(used.includes(base+'-'+i))i++;return base+'-'+i;
 }
@@ -489,9 +502,12 @@ function parseStock(line,c){
 }
 /* 贈送：贈送 商品 數量 日期 送給誰（日期與送給可省略） */
 function parseGift(line,c){
- const toks=line.trim().split(/\s+/).filter(Boolean).slice(1);
- const f={date:today()},warn=[],rest=[];let pn=null,qty=null;
+ let toks=line.trim().split(/\s+/).filter(Boolean);
+ if(toks[0]==='贈送')toks=toks.slice(1);
+ const f={date:today()},warn=[],rest=[],note=[];let pn=null,qty=null,inNote=false;
  for(const t of toks){
+  if(t.startsWith('備註')){inNote=true;const r=t.slice(2);if(r)note.push(r);continue}
+  if(inNote){note.push(t);continue}
   const d=dateTok(t);if(d){f.date=d;continue}
   let m;
   if(!pn&&(m=t.match(/^(.+?)(\d+)盒?$/))){pn=canon(c,m[1]);qty=+m[2];continue}
@@ -499,6 +515,14 @@ function parseGift(line,c){
   if(qty==null&&(m=t.match(/^(\d+)盒?$/))){qty=+m[1];continue}
   rest.push(t);
  }
+ if(!pn)return null;
+ f.product=pn;f.qty=qty||0;f.to=rest.join(' ');f.note=note.join(' ');
+ if(!f.qty)warn.push('沒有數量（例：贈送 伽南香2 11/25 小美 備註 生日禮物）');
+ if(!c.dd[pn])warn.push('找不到商品「'+pn+'」');
+ const p=c.dd[pn];f.unitCost=p?+p.t.toFixed(2):0;
+ if(!f.to)warn.push('沒有寫送給誰或用途（可以不填）');
+ return {sheet:'贈送',op:'add',f,warn};
+}
  if(!pn)return null;
  f.product=pn;f.qty=qty||0;f.to=rest.join(' ');
  if(!f.qty)warn.push('沒有數量（例：贈送 伽南香2 11/25 送朋友）');
@@ -529,8 +553,8 @@ function build(){
   if(tab==='prod'){const p=parseProd(l,c);if(!p)return [];return [{sheet:'商品',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}]}
   if(tab==='chan'){const p=parseChan(l);if(!p)return [];return [{sheet:'通路',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}]}
   if(tab==='stock'){
-   if(/^贈送/.test(l)){const g=parseGift(l,c);return g?[g]:[]}
-   const p=parseStock(l,c);if(!p)return [];return [{sheet:'入庫',op:'add',f:p.f,warn:p.warn}];
+   if(tab==='stock'){const p=parseStock(l,c);if(!p)return [];return [{sheet:'入庫',op:'add',f:p.f,warn:p.warn}]}
+  if(tab==='gifts'){const g=parseGift(l,c);return g?[g]:[]}];
   }
   if(tab==='consign'){
    const p=parseCon(l,c);if(!p)return [];
@@ -820,7 +844,7 @@ function mkOf(k,r){
  return d.slice(0,7);
 }
 function monthOptions(){
- const ks=tab==='jobs'||tab==='jrep'?['jobs']:tab==='sales'?['sales']:tab==='consign'?['settle','ship']:tab==='stock'?['stock','gifts']:[];
+ const ks=tab==='jobs'||tab==='jrep'?['jobs']:tab==='sales'?['sales']:tab==='consign'?['settle','ship']:tab==='stock'?['stock']:tab==='gifts'?['gifts']:[];
  const s=new Set();ks.forEach(k=>(D[k]||[]).forEach(r=>{const m=mkOf(k,r);if(m)s.add(m)}));
  return [...s].sort().reverse();
 }
@@ -859,6 +883,7 @@ function render(){
  else if(tab==='sales')run(renderSales,c);
  else if(tab==='consign')run(renderConsign,c);
  else if(tab==='stock')run(renderStock,c);
+ else if(tab==='gifts')run(renderGifts,c);
  else if(tab==='prod')run(renderProd,c);
  else if(tab==='trial')run(renderTrial);
  else if(tab==='mats')run(renderMats);
@@ -980,8 +1005,17 @@ function renderSales(c){
  const pendR=r0.filter(r=>r.settle==='事後結算'&&!r.paidDate),PD=sum(pendR,r=>inc(r)-comm(r));
  DET={inc:{t:'收入明細',sum:nt(I),items:r0.map(r=>si(r,inc(r)))},net:{t:'淨利明細',sum:nt(NT),items:r0.map(r=>si(r,net(r)))},cost:{t:'商品成本明細',sum:nt(CG),items:r0.filter(r=>cogs(r,c)>0).map(r=>si(r,cogs(r)))},after:{t:'扣成本後明細',sum:nt(NT-CG),items:r0.map(r=>si(r,net(r)-cogs(r)))},pend:{t:'待結算明細',sum:nt(PD),items:pendR.map(r=>si(r,inc(r)-comm(r)))},cnt:{t:'場次明細',sum:r0.length+' 場',items:r0.map(r=>si(r,inc(r)))}};
  setStats([['收入',nt(I),'inc'],['淨利',nt(NT),'net'],['商品成本',nt(CG),'cost'],['扣成本後',nt(NT-CG),'after'],['待結算',nt(PD),'pend'],['場次',r0.length,'cnt']]);
- $('#lt').textContent='銷售紀錄';
- setList(rows.map(r=>{const g=cogs(r,c);return '<div class="row'+(real(r)?'':' dr')+'" data-k="sales" data-i="'+D.sales.indexOf(r)+'"><b>'+esc(r.market)+'</b>'+(r.orderNo?'<span class="tag">'+esc(r.orderNo)+'</span>':'')+(real(r)?'':'<span class="tag st-draft">草稿</span>')+'<span class="tag">'+esc(r.channel||'')+'</span><div class="ln2">'+esc(r.date||'')+' · 收入 '+nt(inc(r))+' · 淨利 '+nt(net(r))+(g?' · 成本 '+nt(g):'')+((r.items||[]).length?' · '+r.items.map(i=>esc(canon(c,i.name))+'×'+i.qty).join('、'):'')+'</div></div>'}).join(''));
+ $('#lt').textContent='銷售紀錄（同日同場次合併，點標題可收合）';
+ const one=r=>{const g=cogs(r,c);return '<div class="row'+(real(r)?'':' dr')+'" data-k="sales" data-i="'+D.sales.indexOf(r)+'"><b>'+esc(r.market)+'</b>'+(r.orderNo?'<span class="tag">'+esc(r.orderNo)+'</span>':'')+(real(r)?'':'<span class="tag st-draft">草稿</span>')+'<span class="tag">'+esc(r.channel||'')+'</span><div class="ln2">'+esc(r.date||'')+' · 收入 '+nt(inc(r))+' · 淨利 '+nt(net(r))+(g?' · 成本 '+nt(g):'')+((r.items||[]).length?' · '+r.items.map(i=>esc(canon(c,i.name))+'×'+i.qty).join('、'):'')+'</div></div>'};
+ const groups={},order=[];
+ rows.forEach(r=>{const k=(r.date||'')+'|'+(r.channel||'');if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
+ setList(order.map(k=>{
+  const g=groups[k].slice().sort((a,b)=>String(a.orderNo||'').localeCompare(String(b.orderNo||'')));
+  if(g.length===1)return one(g[0]);
+  const live=g.filter(real),tI=sum(live,inc),tN=sum(live,net),tC=sum(live,s=>cogs(s,c));
+  return '<details class="pg sg"><summary><b>'+esc(g[0].market)+'</b><span class="tag">'+esc(g[0].channel||'')+'</span><div class="ln2">'+esc(g[0].date||'')+' · 共 '+g.length+' 單 · 當日收入 '+nt(tI)+' · 淨利 '+nt(tN)+(tC?' · 成本 '+nt(tC):'')+'</div></summary>'
+   +one(g[0])+g.slice(1).map(r=>'<div class="subrow">'+one(r)+'</div>').join('')+'</details>';
+ }).join(''));
 }
 function renderConsign(c){
  c=c||ctx();
@@ -1040,11 +1074,18 @@ function renderStock(c){
  const S=stockOf(c);
  const H=sum(S,x=>Math.max(0,x.hand)),O=sum(S,x=>x.on),MADE=sum(D.stock,x=>N(x.qty));
  setStats([['手上現貨',H],['入庫總盒數',MADE],['寄放中',O],['直營售出',sum(S,x=>x.direct)],['寄售售出',sum(S,x=>x.sold)],['贈送盒數',sum(D.gifts,x=>N(x.qty))],['耗損',sum(S,x=>x.lost)]]);
- $('#lt').textContent='入庫與贈送紀錄（批次編號＋盒號 01 起）';
+ $('#lt').textContent='入庫紀錄（批次編號＋盒號 01 起；送人請到「贈送」）';
  const per=S.map(x=>'<div class="ln2">'+esc(x.name)+'：入庫 '+x.made+'・手上 '+x.hand+'・寄放 '+x.on+(x.gift?'・贈送 '+x.gift:'')+'</div>').join('');
  setList('<div class="card"><b>各商品現況</b>'+(per||'<div class="mu">尚無入庫</div>')+'</div>'
-  +D.stock.slice().sort(byKey('date')).map(s=>'<div class="row" data-k="stock" data-i="'+D.stock.indexOf(s)+'"><b>'+esc(s.batch||'')+'</b><span class="tag">'+esc(s.product||'')+'</span><div class="ln2">'+esc(s.date||'')+' · '+N(s.qty)+' 盒 · 盒號 '+boxRange(s)+' · 每盒成本 '+nc(s.unitCost)+(s.note?' · '+esc(s.note):'')+'</div></div>').join('')
-  +D.gifts.slice().sort(byKey('date')).map(g=>'<div class="row" data-k="gifts" data-i="'+D.gifts.indexOf(g)+'"><b>贈送 '+esc(g.product||'')+' '+N(g.qty)+' 盒</b><div class="ln2">'+esc(g.date||'')+' · 送給 '+esc(g.to||'—')+' · 成本 '+nt(N(g.qty)*N(g.unitCost))+(g.note?' · '+esc(g.note):'')+'</div></div>').join(''));
+  +D.stock.slice().sort(byKey('date')).map(s=>'<div class="row" data-k="stock" data-i="'+D.stock.indexOf(s)+'"><b>'+esc(s.batch||'')+'</b><span class="tag">'+esc(s.product||'')+'</span><div class="ln2">'+esc(s.date||'')+' · '+N(s.qty)+' 盒 · 盒號 '+boxRange(s)+' · 每盒成本 '+nc(s.unitCost)+(s.note?' · '+esc(s.note):'')+'</div></div>').join(''));
+}
+function renderGifts(c){
+ c=c||ctx();
+ const S=stockOf(c);
+ const cost=sum(D.gifts,g=>N(g.qty)*N(g.unitCost));
+ setStats([['贈送盒數',sum(D.gifts,g=>N(g.qty))],['贈送成本',nt(cost)],['贈送次數',D.gifts.length],['手上現貨',sum(S,x=>Math.max(0,x.hand))]]);
+ $('#lt').textContent='贈送紀錄（送出日期、送給誰、備註）';
+ setList(D.gifts.slice().sort(byKey('date')).map(g=>'<div class="row" data-k="gifts" data-i="'+D.gifts.indexOf(g)+'"><b>'+esc(g.product||'')+' '+N(g.qty)+' 盒</b><span class="tag">'+esc(g.to||'未填送給誰')+'</span><div class="ln2">'+esc(g.date||'')+' · 成本 '+nt(N(g.qty)*N(g.unitCost))+(g.note?' · '+esc(g.note):'')+'</div></div>').join('')||'<div class="mu">尚無贈送紀錄</div>');
 }
 function renderProd(c){
  c=c||ctx();
@@ -1285,11 +1326,19 @@ async function saveForm(){
    if(data.code&&D.prod.some(p=>String(p.code||'').toUpperCase()===data.code&&p.id!==ed.id)){alert('代號「'+data.code+'」已被使用，請改用第三個字母');return}
    if(ed.id){const old=D.prod.find(x=>x.id===ed.id);if(old&&old.name!==data.name){const al=String(data.aliases||'').split(/[、,，\s]+/).filter(Boolean);if(!al.includes(old.name))al.push(old.name);data.aliases=al.join('、')}}
   }
-  if(ed.k==='trial'){
-   if(!data.name&&data.code){const p=D.prod.find(x=>String(x.code||'').toUpperCase()===String(data.code).toUpperCase());if(p)data.name=p.name}
-   if(!data.tid&&data.code){const n=D.trial.filter(t=>String(t.code||'').toUpperCase()===String(data.code).toUpperCase()).length;data.tid=String(data.code).toUpperCase()+'-T'+pad(n+1)}
+   if(ed.k==='trial'){
+   let code=String(data.code||'').trim().toUpperCase();
+   if(!code&&data.name){const p=D.prod.find(x=>x.name===data.name);if(p)code=String(p.code||'').toUpperCase()}
+   if(!code&&data.name)code=matCode(data.name);
+   if(!data.name&&code){const p=D.prod.find(x=>String(x.code||'').toUpperCase()===code);if(p)data.name=p.name}
+   data.code=code;
+   if(!data.tid){
+    const pre=(code||'TR')+'-T';
+    const nums=D.trial.filter(t=>String(t.tid||'').indexOf(pre)===0).map(t=>+String(t.tid).slice(pre.length)||0);
+    data.tid=pre+pad((nums.length?Math.max(...nums):0)+1);
+   }
   }
-  if(ed.k==='mats'&&!ed.id&&!data.batch)data.batch=autoBatch(data.name,data.date);
+  if(ed.k==='mats'&&!data.batch)data.batch=autoBatch(data.name,data.date);
   if(ed.k==='stock'&&!ed.id){
    if(!data.batch)data.batch=data.note==='期初庫存'?codeOf(data.product)+'期初':newBatch(data.product,data.date);
    if(!data.unitCost){const p=ctx().dd[data.product];data.unitCost=p?+p.t.toFixed(2):0}
