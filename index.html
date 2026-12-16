@@ -523,14 +523,6 @@ function parseGift(line,c){
  if(!f.to)warn.push('沒有寫送給誰或用途（可以不填）');
  return {sheet:'贈送',op:'add',f,warn};
 }
- if(!pn)return null;
- f.product=pn;f.qty=qty||0;f.to=rest.join(' ');
- if(!f.qty)warn.push('沒有數量（例：贈送 伽南香2 11/25 送朋友）');
- if(!c.dd[pn])warn.push('找不到商品「'+pn+'」');
- const p=c.dd[pn];f.unitCost=p?+p.t.toFixed(2):0;
- if(!f.to)warn.push('沒有寫送給誰或用途（可以不填）');
- return {sheet:'贈送',op:'add',f,warn};
-}
 /* 單號：日期（MMDD）-場次簡稱-當日第幾筆，例如 1211-西門-02 */
 function orderNoOf(date,channel,n){
  const d=date||today();
@@ -552,10 +544,8 @@ function build(){
   if(tab==='mats'){const p=parseMat(l);if(!p)return [];return [{sheet:'材料',op:'add',f:p.f,warn:p.warn}]}
   if(tab==='prod'){const p=parseProd(l,c);if(!p)return [];return [{sheet:'商品',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}]}
   if(tab==='chan'){const p=parseChan(l);if(!p)return [];return [{sheet:'通路',op:p.old?'update':'add',id:p.old&&p.old.id,f:p.f,warn:p.warn}]}
-  if(tab==='stock'){
-   if(tab==='stock'){const p=parseStock(l,c);if(!p)return [];return [{sheet:'入庫',op:'add',f:p.f,warn:p.warn}]}
-  if(tab==='gifts'){const g=parseGift(l,c);return g?[g]:[]}];
-  }
+  if(tab==='stock'){const p=parseStock(l,c);if(!p)return [];return [{sheet:'入庫',op:'add',f:p.f,warn:p.warn}]}
+  if(tab==='gifts'){const g=parseGift(l,c);return g?[g]:[]}
   if(tab==='consign'){
    const p=parseCon(l,c);if(!p)return [];
    const rows=p.rows||[];
@@ -1326,7 +1316,7 @@ async function saveForm(){
    if(data.code&&D.prod.some(p=>String(p.code||'').toUpperCase()===data.code&&p.id!==ed.id)){alert('代號「'+data.code+'」已被使用，請改用第三個字母');return}
    if(ed.id){const old=D.prod.find(x=>x.id===ed.id);if(old&&old.name!==data.name){const al=String(data.aliases||'').split(/[、,，\s]+/).filter(Boolean);if(!al.includes(old.name))al.push(old.name);data.aliases=al.join('、')}}
   }
-   if(ed.k==='trial'){
+  if(ed.k==='trial'){
    let code=String(data.code||'').trim().toUpperCase();
    if(!code&&data.name){const p=D.prod.find(x=>x.name===data.name);if(p)code=String(p.code||'').toUpperCase()}
    if(!code&&data.name)code=matCode(data.name);
