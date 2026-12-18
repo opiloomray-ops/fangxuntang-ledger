@@ -117,12 +117,11 @@ details.pg[open]>summary::after{content:"－"}
 .area{width:100%;min-height:120px;background:#0d2219;color:var(--tx);border:1px solid var(--ln);padding:8px;font:12px monospace}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f3ecd8;color:#1f2b25;padding:10px 18px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%}
 .toast.show{opacity:1}
-details.sg{border-left:1px solid var(--gold);padding-left:0}
-details.sg>summary{padding-left:12px}
+/* 同日同場次群組：外框實線金色，第二單起縮排 */
+details.sg{border-left:1px solid var(--gold)}
+details.sg>summary{display:block;padding:10px 0;cursor:pointer}
 .subrow{margin-left:14px;padding-left:12px;border-left:0}
 .subrow .row{border-left:0}
-.subrow .row{border-left:0}
-details.sg>summary{display:block;padding:10px 0;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body><main>
@@ -142,7 +141,7 @@ details.sg>summary{display:block;padding:10px 0;cursor:pointer}
  </div>
  <div class="card">
   <h2>備份（下載 CSV，可用 Excel 或 Google 試算表開啟）</h2>
-  <div class="btns"><button class="b" data-x="jobs">接案</button><button class="b" data-x="sales">銷售</button><button class="b" data-x="prod">商品</button><button class="b" data-x="trial">試做</button><button class="b" data-x="mats">材料</button><button class="b" data-x="chan">通路</button><button class="b" data-x="ship">寄售出貨</button><button class="b" data-x="settle">寄售結算</button><button class="b" data-x="stock">入庫</button></div>
+  <div class="btns"><button class="b" data-x="jobs">接案</button><button class="b" data-x="sales">銷售</button><button class="b" data-x="prod">商品</button><button class="b" data-x="trial">試做</button><button class="b" data-x="mats">材料</button><button class="b" data-x="chan">通路</button><button class="b" data-x="ship">寄售出貨</button><button class="b" data-x="settle">寄售結算</button><button class="b" data-x="stock">入庫</button><button class="b" data-x="gifts">贈送</button></div>
   <div class="mu" style="margin-top:8px">試算表每週日凌晨會自動備份到 Google Drive（保留最近 8 份）。</div>
  </div>
 </section>
@@ -210,6 +209,11 @@ const CAT1=['線香','煉香','塔香','印香','噴霧'];
 const LINES=['神行島嶼','星天日和'];
 const PSTAT=['試做中','定案','停售'];
 const MATCAT=['粉材','精油','包材','其他'];
+/* 收款方式中的線上支付：名稱 → 手續費%（銷售時自動帶入抽成） */
+const PAY_RATE={'LINE Pay':1.5};
+const PAYS=()=>Object.keys(PAY_RATE);
+const payOf=n=>PAY_RATE[n]!==undefined?{name:n,commission:PAY_RATE[n]}:null;
+const normP=s=>String(s).replace(/\s/g,'').toLowerCase();
 const BARCOL={loss:'#cf4631'};
 const BARSEQ=['#b99a52','#7fa88f','#dcc994','#cf4631','#6f8f7b'];
 /* 單位：滴、ml、克；滴與 ml 為液體，克為粉材 */
@@ -225,11 +229,11 @@ const SHOPTABS=['sales','consign','stock','gifts','prod','trial','mats','chan','
 const GROUPS_SHOP=[[['sales','銷售'],['consign','寄售'],['stock','入庫'],['gifts','贈送']],[['prod','商品'],['trial','試做'],['mats','材料'],['chan','通路']],[['srep','報表']]];
 const groupOf=t=>(t==='jobs'||t==='jrep')?'jobs':(SHOPTABS.indexOf(t)>=0?'shop':(t==='set'?'set':'shop'));
 const HINT={jobs:'一行一案，欄位用關鍵字帶入，順序不限，例：\n案件 某館長專訪 客戶 OO雜誌 工作日 6/10 稿費 6500 已入帳\n車資 300 車資延遲 車資補報 6/20 車資入帳 6/25\n已存在的案件只寫要更新的部分，例：案件 某館長專訪 已請款',
-  sales:'一行一場。第一個字是通路簡稱（例：西門），其餘可以任意順序：\n・商品名＋數量，例：幽谷馥3（名稱和數字之間不要空格）\n・單價，寫在商品後面，例：單價350\n・攤位700、車資40、餐費165（關鍵字和數字之間不要空格）\n・抽30（抽成%）、收入1050（沒有品項時才用）\n・日期只寫 11/25，不要寫「日期」兩個字\n範例：西門 幽谷馥3 單價350 初光1 單價325 攤位700 車資40 11/25\n範例：西門 香柏1 收入1050 11/25\n同一天同場次的第二單起，不必再寫攤位與車資',
+  sales:'一行一場。第一個字是通路簡稱（例：西門），其餘可以任意順序：\n・商品名＋數量，例：幽谷馥3（名稱和數字之間不要空格）\n・單價，寫在商品後面，例：單價350\n・攤位700、車資40、餐費165（關鍵字和數字之間不要空格）\n・抽30（抽成%）、收入1050（沒有品項時才用）\n・收款方式：付LINEPay（當場掃碼，收入當天認列）\n・日期只寫 11/25，不要寫「日期」兩個字\n範例：西門 幽谷馥3 單價350 初光1 單價325 攤位700 車資40 11/25\n範例：西門 香柏1 收入1050 付LINEPay 11/25\n同一天同場次的第二單起，不必再寫攤位與車資',
   consign:'出貨：出貨 起璽 伽南香10 11/25 運費120\n結算：結算 起璽 伽南香售出6 單價350 退回1 實收2100 入帳11/30',
   stock:'一行一筆入庫，例：入庫 伽南香 8盒 11/25（批次編號自動產生；盒號依盒數顯示）\n期初庫存寫「入庫 伽南香 8盒 期初」',
   gifts:'一行一筆贈送（送出時再記，不必在入庫時知道）：\n贈送 伽南香2 11/25 小美 備註 生日禮物\n日期可省略（預設今天）；送給誰、備註可不填',
-  mats:'一行一筆進貨，例：11/19 沉香粉 600克 500元 承樂製香廠\n精油請用 ml：11/20 伽南精油 10ml 500元 某某油行\n批號留空會自動產生：材料代號＋日期，例：沉香粉 → CX1119，同日同材料第二筆 CX1119-2',
+  mats:'一行一筆進貨，例：11/19 沉香粉 600克 500元 承樂製香廠\n精油請用 ml：11/20 伽南精油 10ml 500元 某某油行\n拼音表沒有的字，請加代號：11/21 馬辰香黏粉 600克 500元 承樂製香廠 代號MCXN\n批號 = 代號＋進貨日，同日同材料第二筆加 -2',
   prod:'一行一個商品，例：伽南香 品相線香 系列研萃 定價350 產出8 粉材 沉香粉24 黏粉8 精油 伽南精油30滴 別名 沉香\n代號留空會自動產生；狀態留空為試做中；品牌線：品牌線神行島嶼\n滴會自動換算成 ml（設定中的一滴精油 ml 數）',
   chan:'一行一個子通路，例：西門紅樓創意市集 市集 簡稱西門 抽0\n寄賣店：起璽國際 寄賣 簡稱起璽 抽25 事後結算'};
 let cfg=JSON.parse(localStorage.getItem('ledgerCfg')||'{}');
@@ -241,10 +245,6 @@ const CHS=()=>D.chan.map(c=>c.name);
 const resolveCh=t=>D.chan.find(c=>c.name===t)||D.chan.find(c=>c.alias&&c.alias===t)||null;
 const chOf=n=>resolveCh(n)||{};
 const chNames=t=>D.chan.filter(c=>!t||c.type===t).map(c=>c.name);
-const PAY_RATE={'LINE Pay':1.5};
-const PAYS=()=>Object.keys(PAY_RATE);
-const payOf=n=>PAY_RATE[n]!==undefined?{name:n,commission:PAY_RATE[n]}:null;
-const payOf=n=>D.chan.find(c=>c.type==='支付'&&c.name===n)||null;
 
 /* ---------- 連線 ---------- */
 const errMsg=e=>({key:'金鑰不對',nosheet:'找不到工作表，請確認分頁名稱',notfound:'找不到這筆紀錄（可能已被刪除）',action:'指令錯誤'})[e]||e||'未知錯誤';
@@ -295,7 +295,7 @@ function parseSales(line){
   if((k=t.match(/^單價(\d+)$/))){if(last)last.price=+k[1];else warn.push('「單價」前面沒有商品');continue}
   const kw=Object.keys(SKW).find(x=>money(t,x)!==null);
   if(kw){f[SKW[kw]]=money(t,kw);continue}
-  const pm=PAYS().find(p=>t===p||t==='付'+p);if(pm){f.settle=pm;continue}
+  const pm=PAYS().find(p=>normP(t)===normP(p)||normP(t)===normP('付'+p));if(pm){f.settle=pm;continue}
   const ch=resolveCh(t);if(ch){f.channel=ch.name;f.market=ch.name;continue}
   if(CTYPES.includes(t)){warn.push('請用子通路的簡稱，不要只寫「'+t+'」');continue}
   if((k=t.match(/^抽(\d+)%?$/))){f.commission=+k[1];continue}
@@ -348,7 +348,7 @@ function parseJob(line){
  if(!old){f.status=f.status||'進行中';f.workDate=f.workDate||today();f.draft='正式';f.fareDelayed=f.fareDelayed||'否';f.mealDelayed=f.mealDelayed||'否'}
  return {f,warn,old};
 }
-/* 材料代號：取前四字的拼音首字母；遇到未收錄的字回傳空字串，需手動加代號 */
+/* 材料代號：取前四字的拼音首字母；遇到拼音表沒有的字回傳空字串，需用「代號XXXX」手動指定 */
 function matCode(name){
  const ini=[];
  for(const ch of [...String(name).replace(/\s/g,'')]){
@@ -359,7 +359,7 @@ function matCode(name){
  }
  return ini.join('');
 }
-/* 材料批號：代號＋進貨日；同一材料同日第二筆起加 -2 */
+/* 材料批號：代號＋進貨日（MMDD）；同一材料同一天第二筆起加 -2 */
 function autoBatch(name,date,code){
  const mc=code||matCode(name);
  if(!mc)return '';
@@ -517,7 +517,7 @@ function parseStock(line,c){
  f.batch=opening?codeOf(pn)+'期初':newBatch(pn,f.date);
  return {f,warn};
 }
-/* 贈送：贈送 商品 數量 日期 送給誰（日期與送給可省略） */
+/* 贈送：贈送 商品 數量 日期 送給誰 備註 內容（日期與送給可省略） */
 function parseGift(line,c){
  let toks=line.trim().split(/\s+/).filter(Boolean);
  if(toks[0]==='贈送')toks=toks.slice(1);
@@ -576,7 +576,7 @@ function build(){
    if(lastS&&lastS.channel){f.channel=lastS.channel;warn.push('找不到通路「'+f.market+'」，沿用上一場：'+lastS.channel)}
    else warn.push('沒有指定通路（請用簡稱，例如：西門）');
   }
-   const ci=chOf(f.channel);
+  const ci=chOf(f.channel);
   const pay=payOf(f.settle);
   if(f.commission===undefined)f.commission=N(pay?pay.commission:ci.commission);
   if(!f.settle)f.settle=ci.settle||'當場收款';
@@ -618,7 +618,7 @@ function drawPv(){
  if(!pend.length){$('#pv').innerHTML='';return}
  $('#pv').innerHTML=pend.map(p=>{const f=p.f;let txt;
   if(p.sheet==='接案')txt=[f.case,f.client,f.status,f.fee?nt(f.fee):'',f.workDate?'工作 '+f.workDate:'',f.paidDate?'入帳 '+f.paidDate:'',f.fare?'車資 '+f.fare:'',f.meal?'餐費 '+f.meal:''].concat(jobPreview(f)).filter(Boolean).join(' · ');
-  else if(p.sheet==='材料')txt=[f.date,f.name,(f.qty||'?')+(f.unit||''),f.price!=null?nt(f.price):'未填總價','批號 '+f.batch,f.supplier].filter(Boolean).join(' · ');
+  else if(p.sheet==='材料')txt=[f.date,f.name,(f.qty||'?')+(f.unit||''),f.price!=null?nt(f.price):'未填總價','批號 '+(f.batch||'未產生'),f.supplier].filter(Boolean).join(' · ');
   else if(p.sheet==='商品')txt=[f.name,f.code?'代號 '+f.code:'',f.cat1,f.cat2,f.line,f.pstatus,f.price!=null?'定價 '+nt(f.price):'',f.yield?'產出 '+f.yield+' 盒':'',f.ing?'粉材／精油 '+f.ing:'',f.pack?'包材 '+f.pack:''].filter(Boolean).join(' · ');
   else if(p.sheet==='通路')txt=[f.name,f.type,f.alias?'簡稱 '+f.alias:'',f.commission!=null?'抽成 '+f.commission+'%':'',f.settle,f.note].filter(Boolean).join(' · ');
   else if(p.sheet==='入庫')txt=[f.date,f.product,f.batch,N(f.qty)+'盒','盒號 01–'+pad(N(f.qty)),'每盒成本 '+nc(f.unitCost),f.note].filter(Boolean).join(' · ');
@@ -626,7 +626,7 @@ function drawPv(){
   else if(p.sheet==='寄售出貨')txt=[f.date,f.channel,f.product,N(f.qty)+'盒',f.fare?'運費 '+f.fare:'',f.other?'其他 '+f.other:''].filter(Boolean).join(' · ');
   else if(p.sheet==='寄售結算')txt=[f.date,f.channel,f.product,'售出 '+N(f.sold),'單價 '+nt(f.price),N(f.returned)?'退回 '+f.returned:'',N(f.lost)?'耗損 '+f.lost:'',(f.received!==''&&f.received!=null)?'實收 '+nt(f.received):'',f.paidDate?'入帳 '+f.paidDate:'待入帳'].filter(Boolean).join(' · ');
   else if(p.sheet==='錯誤')txt='';
-  else txt=[f.date,f.market,f.channel,f.settle,(f.items||[]).map(x=>x.name+'×'+x.qty+(x.price?'@'+x.price:'')).join('、'),f.manualIncome?'總收入 '+nt(f.manualIncome):'',f.stall?'攤位 '+nt(f.stall):'',f.fare?'車資 '+nt(f.fare):'',f.meal?'餐費 '+nt(f.meal):''].filter(Boolean).join(' · ');
+  else txt=[f.date,f.market,f.channel,f.settle,(f.items||[]).map(x=>x.name+'×'+x.qty+(x.price?'@'+x.price:'')).join('、'),f.manualIncome?'總收入 '+nt(f.manualIncome):'',f.stall?'攤位 '+nt(f.stall):'',f.fare?'車資 '+nt(f.fare):'',f.meal?'餐費 '+nt(f.meal):'',f.commission?'抽成 '+f.commission+'%':''].filter(Boolean).join(' · ');
   return '<div class="pv"><b>'+(p.op==='none'?'錯誤':p.op==='update'?'更新':'新增')+esc(p.sheet)+'</b>　'+esc(txt)+p.warn.map(w=>'<div class="warn">⚠ '+esc(w)+'</div>').join('')+'</div>';
  }).join('')
  +'<div class="btns"><button class="b" id="cancel">取消</button>'+((tab==='jobs'||tab==='sales')?'<button class="b" id="draft">存成草稿</button>':'')+'<button class="b p" id="confirm">確認儲存</button></div>';
@@ -838,7 +838,7 @@ function metrics(R,c){
  cons.net=cons.recv-cons.cogs-cons.loss-cons.fees;
  const q={};dir.forEach(s=>(s.items||[]).forEach(i=>{const n=canon(c,i.name);q[n]=(q[n]||0)+N(i.qty||1)}));
  st.forEach(s=>{const n=canon(c,s.product);q[n]=(q[n]||0)+N(s.sold)});
-const CHS=()=>chNames();
+ const chs=agg(dir,s=>chOf(s.channel).type||'未分類',s=>inc(s)-comm(s)-exp(s)-cogs(s,c));
  if(cons.sold||cons.gross)chs['寄售']=cons.net;
  const gift=sum(D.gifts.filter(g=>inR(g.date)),g=>N(g.qty)*N(g.unitCost));
  return {R,direct,cons,q,chs,gift,gross:direct.inc+cons.gross,net:direct.net+cons.net-gift};
@@ -1014,7 +1014,7 @@ function renderSales(c){
  DET={inc:{t:'收入明細',sum:nt(I),items:r0.map(r=>si(r,inc(r)))},net:{t:'淨利明細',sum:nt(NT),items:r0.map(r=>si(r,net(r)))},cost:{t:'商品成本明細',sum:nt(CG),items:r0.filter(r=>cogs(r,c)>0).map(r=>si(r,cogs(r)))},after:{t:'扣成本後明細',sum:nt(NT-CG),items:r0.map(r=>si(r,net(r)-cogs(r)))},pend:{t:'待結算明細',sum:nt(PD),items:pendR.map(r=>si(r,inc(r)-comm(r)))},cnt:{t:'場次明細',sum:r0.length+' 場',items:r0.map(r=>si(r,inc(r)))}};
  setStats([['收入',nt(I),'inc'],['淨利',nt(NT),'net'],['商品成本',nt(CG),'cost'],['扣成本後',nt(NT-CG),'after'],['待結算',nt(PD),'pend'],['場次',r0.length,'cnt']]);
  $('#lt').textContent='銷售紀錄（同日同場次合併，點標題可收合）';
- const one=r=>{const g=cogs(r,c);return '<div class="row'+(real(r)?'':' dr')+'" data-k="sales" data-i="'+D.sales.indexOf(r)+'"><b>'+esc(r.market)+'</b>'+(r.orderNo?'<span class="tag">'+esc(r.orderNo)+'</span>':'')+(real(r)?'':'<span class="tag st-draft">草稿</span>')+'<span class="tag">'+esc(r.channel||'')+'</span><div class="ln2">'+esc(r.date||'')+' · 收入 '+nt(inc(r))+' · 淨利 '+nt(net(r))+(g?' · 成本 '+nt(g):'')+((r.items||[]).length?' · '+r.items.map(i=>esc(canon(c,i.name))+'×'+i.qty).join('、'):'')+'</div></div>'};
+ const one=r=>{const g=cogs(r,c);return '<div class="row'+(real(r)?'':' dr')+'" data-k="sales" data-i="'+D.sales.indexOf(r)+'"><b>'+esc(r.market)+'</b>'+(r.orderNo?'<span class="tag">'+esc(r.orderNo)+'</span>':'')+(real(r)?'':'<span class="tag st-draft">草稿</span>')+'<span class="tag">'+esc(r.channel||'')+'</span>'+(r.settle&&r.settle!=='當場收款'&&r.settle!=='事後結算'?'<span class="tag">'+esc(r.settle)+'</span>':'')+'<div class="ln2">'+esc(r.date||'')+' · 收入 '+nt(inc(r))+' · 淨利 '+nt(net(r))+(g?' · 成本 '+nt(g):'')+((r.items||[]).length?' · '+r.items.map(i=>esc(canon(c,i.name))+'×'+i.qty).join('、'):'')+'</div></div>'};
  const groups={},order=[];
  rows.forEach(r=>{const k=(r.date||'')+'|'+(r.channel||'');if(!groups[k]){groups[k]=[];order.push(k)}groups[k].push(r)});
  setList(order.map(k=>{
@@ -1292,9 +1292,19 @@ const FORMS={
  gifts:{sheet:'贈送',label:'贈送紀錄',f:[['product','商品'],['date','日期','date'],['qty','數量（盒）','num'],['to','送給誰／用途'],['unitCost','每盒成本','num'],['note','備註']],def:()=>({date:today()})},
  prod:{sheet:'商品',label:'商品配方與定價',f:[['name','商品名稱'],['code','代號（留空自動產生）'],['aliases','別名／舊稱（用、分隔）'],['cat1','品相','sel',()=>uniq([...CAT1,...D.prod.map(p=>p.cat1)])],['cat2','系列（例：研萃）'],['line','品牌線（留空＝芳巽堂本線）','sel',()=>uniq(['',...LINES,...D.prod.map(p=>p.line)])],['pstatus','商品狀態','sel',PSTAT],['price','一般定價（每盒）','num'],['yield','整批實際產出盒數','num'],['ing','整批粉材／精油（例：沉香粉24 黏粉8 伽南精油30滴）'],['pack','每盒包材（例：壓克力線香盒1）'],['cprices','各通路售價（例：寄賣店350）']],def:()=>({pstatus:'試做中'})},
  trial:{sheet:'試做',label:'試做紀錄',f:[['tid','試做編號（留空自動產生）'],['date','試做日期','date'],['code','產品代號'],['name','產品名稱（留空自動帶入）'],['used','用料（材料:批號:數量，例：沉香粉:1125:600克 伽南精油:1125:30滴）'],['yield','產出盒數','num'],['result','結論','sel',['待試','定案','放棄']],['note','備註（流程改了什麼、為什麼）']],def:()=>({date:today(),result:'待試'})},
- mats:{sheet:'材料',label:'材料進貨',f:[['name','材料名稱'],['cat','類別','sel',MATCAT],['date','進貨日','date'],['batch','批號（留空自動用日期）'],['qty','數量（精油請用 ml，粉材用克）','num'],['unit','單位（克、ml、個…）'],['price','總價','num'],['supplier','來源'],['note','備註']],def:()=>({date:today(),cat:'粉材',unit:'克'})},
+ mats:{sheet:'材料',label:'材料進貨',f:[['name','材料名稱'],['cat','類別','sel',MATCAT],['date','進貨日','date'],['batch','批號（留空自動用代號＋日期；拼音表沒有的字請自行填入代號）'],['qty','數量（精油請用 ml，粉材用克）','num'],['unit','單位（克、ml、個…）'],['price','總價','num'],['supplier','來源'],['note','備註']],def:()=>({date:today(),cat:'粉材',unit:'克'})},
  chan:{sheet:'通路',label:'子通路',f:[['name','通路全名'],['type','母分類','sel',CTYPES],['alias','簡稱（語音用，例：西門）'],['commission','抽成%（寄賣填 25、30…）','num'],['settle','收款方式','sel',['當場收款','事後結算']],['note','備註']],def:()=>({type:'市集',commission:0,settle:'當場收款',alias:''})}
 };
+
+/* 新增材料時，批號即時顯示（名稱或進貨日改變時更新；手動改過的批號不會被覆蓋） */
+function fillMatBatch(){
+ if(ed.k!=='mats'||ed.id)return;
+ const bEl=$('#mb [data-k="batch"]'),nEl=$('#mb [data-k="name"]'),dEl=$('#mb [data-k="date"]');
+ if(!bEl||!nEl)return;
+ const nm=nEl.value.trim();if(!nm)return;
+ const dt=(dEl&&dEl.value)||today();
+ if(!bEl.value.trim()||bEl.dataset.auto==='1'){bEl.value=autoBatch(nm,dt);bEl.dataset.auto='1'}
+}
 function openForm(k,i){
  const F=FORMS[k],rec=i==null?F.def():((D[k]||[])[i]||F.def());ed={k,id:i==null?null:rec.id};
  const fs=F.f;
@@ -1328,6 +1338,7 @@ async function saveForm(){
   data[k]=t==='num'?(v===''?(k==='received'?'':0):+v):v;
  });
  try{
+  if(ed.k==='sales'){const pay=payOf(data.settle);if(pay)data.commission=pay.commission}
   if(ed.k==='prod'){
    if(data.code)data.code=String(data.code).toUpperCase();
    if(!data.code&&!ed.id){const s=suggestCode(data.name,D.prod.map(p=>String(p.code||'').toUpperCase()));if(s)data.code=s}
@@ -1346,7 +1357,7 @@ async function saveForm(){
     data.tid=pre+pad((nums.length?Math.max(...nums):0)+1);
    }
   }
-  if(ed.k==='mats'&&!data.batch)data.batch=autoBatch(data.name,data.date);
+  if(ed.k==='mats'&&!ed.id&&!data.batch)data.batch=autoBatch(data.name,data.date);
   if(ed.k==='stock'&&!ed.id){
    if(!data.batch)data.batch=data.note==='期初庫存'?codeOf(data.product)+'期初':newBatch(data.product,data.date);
    if(!data.unitCost){const p=ctx().dd[data.product];data.unitCost=p?+p.t.toFixed(2):0}
@@ -1452,8 +1463,14 @@ $('#dm').onclick=e=>{if(e.target.id==='dm')$('#dm').hidden=true};
 $('#mb').onclick=e=>{const id=e.target.id;
  if(id==='mc')$('#md').hidden=true;if(id==='ms')saveForm();if(id==='mdel')delForm()};
 $('#mb').addEventListener('change',e=>{
- const k=e.target.dataset.chk;if(!k)return;
- document.querySelectorAll('#mb [data-dep="'+k+'"]').forEach(x=>{x.hidden=!e.target.checked});
+ const k=e.target.dataset.chk;
+ if(k){document.querySelectorAll('#mb [data-dep="'+k+'"]').forEach(x=>{x.hidden=!e.target.checked});return}
+ if(e.target.dataset.k==='name'||e.target.dataset.k==='date')fillMatBatch();
+});
+$('#mb').addEventListener('input',e=>{
+ const k=e.target.dataset.k;
+ if(k==='name')fillMatBatch();
+ if(k==='batch')e.target.dataset.auto='0';
 });
 $('#md').onclick=e=>{if(e.target.id==='md')$('#md').hidden=true};
 $('#banner').onerror=()=>{$('#banner').hidden=true};
