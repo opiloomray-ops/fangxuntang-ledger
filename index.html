@@ -117,7 +117,7 @@ details.pg[open]>summary::after{content:"－"}
 .area{width:100%;min-height:120px;background:#0d2219;color:var(--tx);border:1px solid var(--ln);padding:8px;font:12px monospace}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f3ecd8;color:#1f2b25;padding:10px 18px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:20;max-width:90%}
 .toast.show{opacity:1}
-details.sg{border-left:1px dashed var(--mu);padding-left:0}
+details.sg{border-left:1px solid var(--gold);padding-left:0}
 details.sg>summary{padding-left:12px}
 .subrow{margin-left:14px;padding-left:12px;border-left:0}
 .subrow .row{border-left:0}
@@ -238,10 +238,12 @@ let MS={jobs:null,sales:null,consign:null},RP={m:'month',y:new Date().getFullYea
 let BM=false,ERR='',STX=false,QS='',MFL='',TLP=0,TLALL=false;
 const SEL=new Set();
 const CHS=()=>D.chan.map(c=>c.name);
-const resolveCh=t=>D.chan.filter(c=>c.type!=='支付').find(c=>c.name===t)||D.chan.filter(c=>c.type!=='支付').find(c=>c.alias&&c.alias===t)||null;
+const resolveCh=t=>D.chan.find(c=>c.name===t)||D.chan.find(c=>c.alias&&c.alias===t)||null;
 const chOf=n=>resolveCh(n)||{};
-const chNames=t=>D.chan.filter(c=>c.type!=='支付'&&(!t||c.type===t)).map(c=>c.name);
-const PAYS=()=>D.chan.filter(c=>c.type==='支付').map(c=>c.name);
+const chNames=t=>D.chan.filter(c=>!t||c.type===t).map(c=>c.name);
+const PAY_RATE={'LINE Pay':1.5};
+const PAYS=()=>Object.keys(PAY_RATE);
+const payOf=n=>PAY_RATE[n]!==undefined?{name:n,commission:PAY_RATE[n]}:null;
 const payOf=n=>D.chan.find(c=>c.type==='支付'&&c.name===n)||null;
 
 /* ---------- 連線 ---------- */
