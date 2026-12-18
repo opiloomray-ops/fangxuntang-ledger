@@ -205,7 +205,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+
 const uniq=a=>[...new Set(a.filter(x=>x!==undefined&&x!==null))];
 const ST=['進行中','未完稿','已完稿','已請款','已入帳'];
 const STKEY={'進行中':'doing','未完稿':'todo','已完稿':'done','已請款':'inv','已入帳':'paid'};
-const CTYPES=['市集','網路','寄賣','其他'];
+const CTYPES=['市集','網路','寄賣','其他','支付'];
 const CAT1=['線香','煉香','塔香','印香','噴霧'];
 const LINES=['神行島嶼','星天日和'];
 const PSTAT=['試做中','定案','停售'];
@@ -238,9 +238,11 @@ let MS={jobs:null,sales:null,consign:null},RP={m:'month',y:new Date().getFullYea
 let BM=false,ERR='',STX=false,QS='',MFL='',TLP=0,TLALL=false;
 const SEL=new Set();
 const CHS=()=>D.chan.map(c=>c.name);
-const resolveCh=t=>D.chan.find(c=>c.name===t)||D.chan.find(c=>c.alias&&c.alias===t)||null;
+const resolveCh=t=>D.chan.filter(c=>c.type!=='支付').find(c=>c.name===t)||D.chan.filter(c=>c.type!=='支付').find(c=>c.alias&&c.alias===t)||null;
 const chOf=n=>resolveCh(n)||{};
-const chNames=t=>D.chan.filter(c=>!t||c.type===t).map(c=>c.name);
+const chNames=t=>D.chan.filter(c=>c.type!=='支付'&&(!t||c.type===t)).map(c=>c.name);
+const PAYS=()=>D.chan.filter(c=>c.type==='支付').map(c=>c.name);
+const payOf=n=>D.chan.find(c=>c.type==='支付'&&c.name===n)||null;
 
 /* ---------- 連線 ---------- */
 const errMsg=e=>({key:'金鑰不對',nosheet:'找不到工作表，請確認分頁名稱',notfound:'找不到這筆紀錄（可能已被刪除）',action:'指令錯誤'})[e]||e||'未知錯誤';
@@ -291,6 +293,7 @@ function parseSales(line){
   if((k=t.match(/^單價(\d+)$/))){if(last)last.price=+k[1];else warn.push('「單價」前面沒有商品');continue}
   const kw=Object.keys(SKW).find(x=>money(t,x)!==null);
   if(kw){f[SKW[kw]]=money(t,kw);continue}
+  const pm=PAYS().find(p=>t===p||t==='付'+p);if(pm){f.settle=pm;continue}
   const ch=resolveCh(t);if(ch){f.channel=ch.name;f.market=ch.name;continue}
   if(CTYPES.includes(t)){warn.push('請用子通路的簡稱，不要只寫「'+t+'」');continue}
   if((k=t.match(/^抽(\d+)%?$/))){f.commission=+k[1];continue}
@@ -571,11 +574,12 @@ function build(){
    if(lastS&&lastS.channel){f.channel=lastS.channel;warn.push('找不到通路「'+f.market+'」，沿用上一場：'+lastS.channel)}
    else warn.push('沒有指定通路（請用簡稱，例如：西門）');
   }
-  const ci=chOf(f.channel);
-  if(f.commission===undefined)f.commission=N(ci.commission);
+   const ci=chOf(f.channel);
+  const pay=payOf(f.settle);
+  if(f.commission===undefined)f.commission=N(pay?pay.commission:ci.commission);
   if(!f.settle)f.settle=ci.settle||'當場收款';
   f.date=f.date||today();f.draft='正式';
-  if(f.settle==='當場收款')f.paidDate=f.date;
+  if(f.settle==='當場收款'||pay)f.paidDate=f.date;
   /* 同日同場次：只有當日第一筆沿用攤位費與車資，之後的單不再計入 */
   const sameDay=D.sales.filter(s=>real(s)&&s.date===f.date&&s.channel===f.channel).concat(made.filter(s=>s.date===f.date&&s.channel===f.channel));
   if(sameDay.length===0&&lastS&&lastS.channel===f.channel){
@@ -832,7 +836,7 @@ function metrics(R,c){
  cons.net=cons.recv-cons.cogs-cons.loss-cons.fees;
  const q={};dir.forEach(s=>(s.items||[]).forEach(i=>{const n=canon(c,i.name);q[n]=(q[n]||0)+N(i.qty||1)}));
  st.forEach(s=>{const n=canon(c,s.product);q[n]=(q[n]||0)+N(s.sold)});
- const chs=agg(dir,s=>chOf(s.channel).type||'未分類',s=>inc(s)-comm(s)-exp(s)-cogs(s,c));
+const CHS=()=>chNames();
  if(cons.sold||cons.gross)chs['寄售']=cons.net;
  const gift=sum(D.gifts.filter(g=>inR(g.date)),g=>N(g.qty)*N(g.unitCost));
  return {R,direct,cons,q,chs,gift,gross:direct.inc+cons.gross,net:direct.net+cons.net-gift};
@@ -1276,7 +1280,7 @@ const FJ=[
  ['mealLate','餐費補報日期（實際報帳日）','date','mealDelayed'],['mealReimb','餐費補報入帳日（撥回才填）','date','mealDelayed'],
  ['draft','紀錄狀態','sel',['正式','草稿']],['note','備註']
 ];
-const FS=[['market','場次'],['date','日期','date'],['channel','通路','sel',()=>CHS()],['commission','抽成%','num'],['settle','收款方式','sel',['當場收款','事後結算']],['items','品項（例：幽谷馥3@350 初光1@325）'],['manualIncome','總收入（沒有品項時才填）','num'],['stall','攤位費','num'],['fare','車資','num'],['meal','餐費','num'],['lodging','住宿','num'],['other','雜支','num'],['paidDate','入帳日','date'],['draft','紀錄狀態','sel',['正式','草稿']],['note','備註']];
+const FS=[['market','場次'],['date','日期','date'],['channel','通路','sel',()=>CHS()],['commission','抽成%','num'],['settle','收款方式','sel',()=>['當場收款','事後結算'].concat(PAYS())],['items','品項（例：幽谷馥3@350 初光1@325）'],['manualIncome','總收入（沒有品項時才填）','num'],['stall','攤位費','num'],['fare','車資','num'],['meal','餐費','num'],['lodging','住宿','num'],['other','雜支','num'],['paidDate','入帳日','date'],['draft','紀錄狀態','sel',['正式','草稿']],['note','備註']];
 const FORMS={
  jobs:{sheet:'接案',label:'接案紀錄',f:FJ,def:()=>({workDate:today(),fareDelayed:'否',mealDelayed:'否'})},
  sales:{sheet:'銷售',label:'銷售紀錄',f:FS,def:()=>({date:today(),channel:chNames('市集')[0]||''})},
